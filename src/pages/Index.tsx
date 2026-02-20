@@ -1,9 +1,10 @@
 import { useState } from "react";
+import { useTheme } from "next-themes";
 import { FormData, PredictionResult, MOCK_RESULT } from "@/types/detector";
 import { InputPanel } from "@/components/detector/InputPanel";
 import { VerdictCard } from "@/components/detector/VerdictCard";
 import { ExplanationTabs } from "@/components/detector/ExplanationTabs";
-import { ShieldHalf } from "lucide-react";
+import { ShieldHalf, Sun, Moon } from "lucide-react";
 
 const FLASK_URL = "http://localhost:5000"; // ← change to your Flask server URL
 
@@ -20,6 +21,7 @@ const Index = () => {
   const [result, setResult] = useState<PredictionResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { theme, setTheme } = useTheme();
 
   // ─── Uncomment one of the two analyze functions below ───
 
@@ -66,7 +68,7 @@ const Index = () => {
       <header className="border-b border-border bg-card/60 backdrop-blur-sm sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center gap-3">
           <ShieldHalf className="w-6 h-6 text-primary" />
-          <div>
+          <div className="flex-1">
             <h1 className="text-lg font-bold font-display leading-none">
               Fake News Detection
             </h1>
@@ -74,6 +76,18 @@ const Index = () => {
               XLM-R + XGBoost · LIME & SHAP Explainability
             </p>
           </div>
+          {/* Theme toggle */}
+          <button
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            className="w-9 h-9 rounded-lg flex items-center justify-center border border-border bg-card hover:bg-muted transition-colors"
+            aria-label="Toggle theme"
+          >
+            {theme === "dark" ? (
+              <Sun className="w-4 h-4 text-muted-foreground" />
+            ) : (
+              <Moon className="w-4 h-4 text-muted-foreground" />
+            )}
+          </button>
         </div>
       </header>
 

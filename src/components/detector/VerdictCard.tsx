@@ -1,8 +1,96 @@
+import { useEffect, useRef, useState } from "react";
 import { PredictionResult } from "@/types/detector";
 import { ShieldCheck, ShieldAlert, AlertTriangle, Globe, Layers } from "lucide-react";
 
 interface VerdictCardProps {
   result: PredictionResult;
+}
+
+// Half-pie (semicircle) gauge using SVG
+function HalfPieGauge({
+  confidencePct,
+  isFake,
+  label,
+}: {
+  confidencePct: number;
+  isFake: boolean;
+  label: string;
+}) {
+  const [animated, setAnimated] = useState(false);
+  const R = 54;
+  const cx = 70;
+  const cy = 70;
+  // Semicircle arc: from 180° to 0° (left to right)
+  const circumference = Math.PI * R; // half circumference
+  const offset = animated ? circumference * (1 - confidencePct / 100) : circumference;
+
+  useEffect(() => {
+    // Start from 0 then animate to value
+    const t = setTimeout(() => setAnimated(true), 80);
+    return () => clearTimeout(t);
+  }, [confidencePct]);
+
+  // Arc path: half circle, left→right
+  const arcPath = `M ${cx - R} ${cy} A ${R} ${R} 0 0 1 ${cx + R} ${cy}`;
+
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <svg width="140" height="80" viewBox="0 0 140 80" className="overflow-visible">
+        {/* Background track */}
+        <path
+          d={arcPath}
+          fill="none"
+          stroke="hsl(var(--muted))"
+          strokeWidth="12"
+          strokeLinecap="round"
+        />
+        {/* Animated fill */}
+        <path
+          d={arcPath}
+          fill="none"
+          stroke={isFake ? "hsl(var(--fake))" : "hsl(var(--real))"}
+          strokeWidth="12"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          style={{ transition: "stroke-dashoffset 0.9s cubic-bezier(0.4,0,0.2,1)" }}
+        />
+        {/* Center label */}
+        <text
+          x={cx}
+          y={cy - 6}
+          textAnchor="middle"
+          dominantBaseline="auto"
+          fontSize="22"
+          fontWeight="bold"
+          fontFamily="Space Grotesk, sans-serif"
+          fill={isFake ? "hsl(var(--fake))" : "hsl(var(--real))"}
+        >
+          {confidencePct}%
+        </text>
+        <text
+          x={cx}
+          y={cy + 10}
+          textAnchor="middle"
+          dominantBaseline="hanging"
+          fontSize="9"
+          fontFamily="Inter, sans-serif"
+          fill="hsl(var(--muted-foreground))"
+          letterSpacing="1.5"
+        >
+          CONFIDENCE
+        </text>
+      </svg>
+      {/* Label below */}
+      <span
+        className={`text-xs font-medium font-display uppercase tracking-widest ${
+          isFake ? "text-fake" : "text-real"
+        }`}
+      >
+        {label}
+      </span>
+    </div>
+  );
 }
 
 export function VerdictCard({ result }: VerdictCardProps) {
@@ -18,48 +106,41 @@ export function VerdictCard({ result }: VerdictCardProps) {
           : "bg-real-muted border-real glow-real"
       }`}
     >
-      {/* Main verdict */}
-      <div className="flex items-center gap-4">
-        <div
-          className={`w-16 h-16 rounded-full flex items-center justify-center shrink-0 ${
-            isFake ? "bg-fake" : "bg-real"
-          }`}
-        >
-          {isFake ? (
-            <ShieldAlert className="w-8 h-8 text-fake-foreground" />
-          ) : (
-            <ShieldCheck className="w-8 h-8 text-real-foreground" />
-          )}
-        </div>
-
-        <div>
-          <p className="text-xs uppercase tracking-widest text-muted-foreground font-display mb-1">
-            Prediction
-          </p>
-          <h2
-            className={`text-4xl font-bold font-display ${
-              isFake ? "text-fake" : "text-real"
-            }`}
-          >
-            {result.label}
-          </h2>
-        </div>
-      </div>
-
-      {/* Confidence bar */}
-      <div className="flex flex-col gap-2">
-        <div className="flex justify-between text-xs text-muted-foreground">
-          <span>Confidence</span>
-          <span className="font-semibold text-foreground">{confidencePct}%</span>
-        </div>
-        <div className="h-2.5 w-full rounded-full bg-muted overflow-hidden">
+      {/* Main verdict + gauge row */}
+      <div className="flex items-center justify-between gap-4 flex-wrap">
+        <div className="flex items-center gap-4">
           <div
-            className={`h-full rounded-full transition-all duration-700 ${
+            className={`w-14 h-14 rounded-full flex items-center justify-center shrink-0 ${
               isFake ? "bg-fake" : "bg-real"
             }`}
-            style={{ width: `${confidencePct}%` }}
-          />
+          >
+            {isFake ? (
+              <ShieldAlert className="w-7 h-7 text-fake-foreground" />
+            ) : (
+              <ShieldCheck className="w-7 h-7 text-real-foreground" />
+            )}
+          </div>
+
+          <div>
+            <p className="text-xs uppercase tracking-widest text-muted-foreground font-display mb-1">
+              Prediction
+            </p>
+            <h2
+              className={`text-4xl font-bold font-display ${
+                isFake ? "text-fake" : "text-real"
+              }`}
+            >
+              {result.label}
+            </h2>
+          </div>
         </div>
+
+        {/* Half-pie gauge */}
+        <HalfPieGauge
+          confidencePct={confidencePct}
+          isFake={isFake}
+          label={result.label}
+        />
       </div>
 
       {/* Raw probabilities */}

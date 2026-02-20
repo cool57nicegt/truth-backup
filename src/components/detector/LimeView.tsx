@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { LimeItem } from "@/types/detector";
 
 interface LimeViewProps {
@@ -7,8 +8,17 @@ interface LimeViewProps {
 }
 
 export function LimeView({ items, isFake, highlightedHtml }: LimeViewProps) {
+  const [animated, setAnimated] = useState(false);
   const maxAbs = Math.max(...items.map((e) => Math.abs(e.weight)), 1e-4);
   const allNearZero = maxAbs < 1e-4;
+
+  useEffect(() => {
+    setAnimated(false);
+    const t = setTimeout(() => setAnimated(true), 60);
+    return () => clearTimeout(t);
+  }, [items]);
+
+  const sorted = [...items].sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight));
 
   return (
     <div className="flex flex-col gap-5">
@@ -28,54 +38,49 @@ export function LimeView({ items, isFake, highlightedHtml }: LimeViewProps) {
         </p>
       ) : (
         <div className="flex flex-col gap-2">
-          {items
-            .sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight))
-            .map((item, i) => {
-              const norm = Math.abs(item.weight) / maxAbs;
-              const barPct = Math.round(norm * 100);
-              const isPositive = item.weight >= 0;
+          {sorted.map((item, i) => {
+            const norm = Math.abs(item.weight) / maxAbs;
+            const barPct = Math.round(norm * 100);
+            const isPositive = item.weight >= 0;
 
-              return (
-                <div key={i} className="flex items-center gap-3">
-                  {/* Term label */}
-                  <span className="w-32 shrink-0 text-right text-sm text-foreground truncate">
-                    {item.term}
-                  </span>
-
-                  {/* Bar */}
-                  <div className="flex-1 h-5 rounded bg-muted overflow-hidden relative">
-                    <div
-                      className={`h-full rounded transition-all duration-500 ${
-                        isPositive
-                          ? isFake
-                            ? "bg-fake"
-                            : "bg-real"
-                          : "bg-muted-foreground/50"
-                      }`}
-                      style={{ width: `${barPct}%` }}
-                    />
-                  </div>
-
-                  {/* Weight value */}
-                  <span
-                    className={`w-16 text-xs font-mono ${
+            return (
+              <div key={i} className="flex items-center gap-3">
+                <span className="w-32 shrink-0 text-right text-sm text-foreground truncate">
+                  {item.term}
+                </span>
+                <div className="flex-1 h-5 rounded bg-muted overflow-hidden relative">
+                  <div
+                    className={`h-full rounded ${
                       isPositive
                         ? isFake
-                          ? "text-fake"
-                          : "text-real"
-                        : "text-muted-foreground"
+                          ? "bg-fake"
+                          : "bg-real"
+                        : "bg-muted-foreground/50"
                     }`}
-                  >
-                    {item.weight > 0 ? "+" : ""}
-                    {item.weight.toFixed(3)}
-                  </span>
+                    style={{
+                      width: animated ? `${barPct}%` : "0%",
+                      transition: `width 0.6s cubic-bezier(0.4,0,0.2,1) ${i * 50}ms`,
+                    }}
+                  />
                 </div>
-              );
-            })}
+                <span
+                  className={`w-16 text-xs font-mono ${
+                    isPositive
+                      ? isFake
+                        ? "text-fake"
+                        : "text-real"
+                      : "text-muted-foreground"
+                  }`}
+                >
+                  {item.weight > 0 ? "+" : ""}
+                  {item.weight.toFixed(3)}
+                </span>
+              </div>
+            );
+          })}
         </div>
       )}
 
-      {/* Highlighted HTML from backend */}
       {highlightedHtml && (
         <div className="mt-2 rounded-lg border border-border bg-muted p-4">
           <p className="text-xs uppercase tracking-widest text-muted-foreground font-display mb-3">

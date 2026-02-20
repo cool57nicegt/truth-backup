@@ -6,6 +6,63 @@
 
 @layer base {
   :root {
+    /* Light theme — Trust Dashboard */
+    --background: 220 30% 97%;
+    --foreground: 222 40% 12%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 40% 12%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 40% 12%;
+
+    --primary: 226 70% 50%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 220 20% 90%;
+    --secondary-foreground: 222 40% 20%;
+
+    --muted: 220 20% 92%;
+    --muted-foreground: 215 20% 45%;
+
+    --accent: 226 70% 50%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 75% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 20% 86%;
+    --input: 220 20% 90%;
+    --ring: 226 70% 50%;
+
+    --radius: 0.6rem;
+
+    /* Semantic verdict colors */
+    --fake: 0 75% 50%;
+    --fake-foreground: 0 0% 100%;
+    --fake-muted: 0 60% 95%;
+    --fake-border: 0 65% 75%;
+
+    --real: 142 60% 35%;
+    --real-foreground: 0 0% 100%;
+    --real-muted: 142 50% 94%;
+    --real-border: 142 50% 65%;
+
+    --warning: 38 90% 45%;
+    --warning-muted: 38 80% 94%;
+
+    /* Sidebar */
+    --sidebar-background: 220 30% 97%;
+    --sidebar-foreground: 222 40% 12%;
+    --sidebar-primary: 226 70% 50%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 20% 90%;
+    --sidebar-accent-foreground: 222 40% 20%;
+    --sidebar-border: 220 20% 86%;
+    --sidebar-ring: 226 70% 50%;
+  }
+
+  .dark {
     /* Dark navy theme — Trust Dashboard */
     --background: 222 47% 7%;
     --foreground: 210 40% 94%;
@@ -34,8 +91,6 @@
     --border: 220 30% 18%;
     --input: 220 35% 14%;
     --ring: 226 70% 62%;
-
-    --radius: 0.6rem;
 
     /* Semantic verdict colors */
     --fake: 0 75% 50%;
