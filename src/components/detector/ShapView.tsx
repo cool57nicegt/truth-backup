@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { ShapItem } from "@/types/detector";
 
 interface ShapViewProps {
@@ -6,9 +7,19 @@ interface ShapViewProps {
 }
 
 export function ShapView({ items, isFake }: ShapViewProps) {
-  if (!items.length) return <p className="text-sm text-muted-foreground">No metadata analysis available.</p>;
+  const [animated, setAnimated] = useState(false);
+
+  useEffect(() => {
+    setAnimated(false);
+    const t = setTimeout(() => setAnimated(true), 60);
+    return () => clearTimeout(t);
+  }, [items]);
+
+  if (!items.length)
+    return <p className="text-sm text-muted-foreground">No metadata analysis available.</p>;
 
   const maxAbs = Math.max(...items.map((i) => Math.abs(i.weight)), 0.01);
+  const sorted = [...items].sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight));
 
   return (
     <div className="flex flex-col gap-5">
@@ -21,45 +32,38 @@ export function ShapView({ items, isFake }: ShapViewProps) {
       </p>
 
       <div className="flex flex-col gap-3">
-        {items
-          .sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight))
-          .map((item, i) => {
-            const isSuspicious = item.weight > 0;
-            const intensity = Math.min(Math.abs(item.weight) * 5, 1.0);
-            const barPct = Math.max(4, Math.round(intensity * 100));
+        {sorted.map((item, i) => {
+          const isSuspicious = item.weight > 0;
+          const intensity = Math.min(Math.abs(item.weight) / maxAbs, 1.0);
+          const barPct = Math.max(4, Math.round(intensity * 100));
 
-            return (
-              <div key={i} className="flex items-center gap-3">
-                {/* Feature name */}
-                <span className="w-36 shrink-0 text-right text-sm text-muted-foreground">
-                  {item.feature}
-                </span>
-
-                {/* Bar track */}
-                <div className="flex-1 h-4 rounded bg-muted overflow-hidden">
-                  <div
-                    className={`h-full rounded transition-all duration-500 ${
-                      isSuspicious ? "bg-fake" : "bg-real"
-                    }`}
-                    style={{ width: `${barPct}%` }}
-                  />
-                </div>
-
-                {/* Value */}
-                <span
-                  className={`w-14 text-xs font-mono font-semibold ${
-                    isSuspicious ? "text-fake" : "text-real"
-                  }`}
-                >
-                  {item.weight > 0 ? "+" : ""}
-                  {item.weight.toFixed(3)}
-                </span>
+          return (
+            <div key={i} className="flex items-center gap-3">
+              <span className="w-36 shrink-0 text-right text-sm text-muted-foreground">
+                {item.feature}
+              </span>
+              <div className="flex-1 h-4 rounded bg-muted overflow-hidden">
+                <div
+                  className={`h-full rounded ${isSuspicious ? "bg-fake" : "bg-real"}`}
+                  style={{
+                    width: animated ? `${barPct}%` : "0%",
+                    transition: `width 0.6s cubic-bezier(0.4,0,0.2,1) ${i * 60}ms`,
+                  }}
+                />
               </div>
-            );
-          })}
+              <span
+                className={`w-14 text-xs font-mono font-semibold ${
+                  isSuspicious ? "text-fake" : "text-real"
+                }`}
+              >
+                {item.weight > 0 ? "+" : ""}
+                {item.weight.toFixed(3)}
+              </span>
+            </div>
+          );
+        })}
       </div>
 
-      {/* Legend */}
       <div className="flex gap-4 text-xs text-muted-foreground pt-1">
         <span className="flex items-center gap-1.5">
           <span className="w-3 h-3 rounded-sm bg-fake" /> Pushes toward Fake
