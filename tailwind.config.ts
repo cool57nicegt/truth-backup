@@ -47,6 +47,22 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        fake: {
+          DEFAULT: "hsl(var(--fake))",
+          foreground: "hsl(var(--fake-foreground))",
+          muted: "hsl(var(--fake-muted))",
+          border: "hsl(var(--fake-border))",
+        },
+        real: {
+          DEFAULT: "hsl(var(--real))",
+          foreground: "hsl(var(--real-foreground))",
+          muted: "hsl(var(--real-muted))",
+          border: "hsl(var(--real-border))",
+        },
+        warning: {
+          DEFAULT: "hsl(var(--warning))",
+          muted: "hsl(var(--warning-muted))",
+        },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",

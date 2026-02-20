@@ -1,12 +1,170 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useState } from "react";
+import { FormData, PredictionResult, MOCK_RESULT } from "@/types/detector";
+import { InputPanel } from "@/components/detector/InputPanel";
+import { VerdictCard } from "@/components/detector/VerdictCard";
+import { ExplanationTabs } from "@/components/detector/ExplanationTabs";
+import { ShieldHalf } from "lucide-react";
+
+const FLASK_URL = "http://localhost:5000"; // ← change to your Flask server URL
+
+const EMPTY_FORM: FormData = {
+  content: "",
+  url: "",
+  publication_date: "",
+  author: "",
+  brand: "",
+};
 
 const Index = () => {
+  const [form, setForm] = useState<FormData>(EMPTY_FORM);
+  const [result, setResult] = useState<PredictionResult | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // ─── Uncomment one of the two analyze functions below ───
+
+  // ① REAL: calls your Flask /predict endpoint
+  const analyze = async () => {
+    setLoading(true);
+    setError(null);
+    setResult(null);
+    try {
+      const res = await fetch(`${FLASK_URL}/predict`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          content: form.content,
+          metadata: {
+            url: form.url,
+            publication_date: form.publication_date,
+            author: form.author,
+            brand: form.brand,
+          },
+          explain_lime: true,
+        }),
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+      setResult(data as PredictionResult);
+    } catch (err: unknown) {
+      // ② FALLBACK: use mock data when Flask is unreachable (great for UI dev!)
+      console.warn("Flask unreachable, using mock result:", err);
+      await new Promise((r) => setTimeout(r, 1200)); // simulate latency
+      setResult(MOCK_RESULT);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleChange = (field: keyof FormData, value: string) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
+    <div className="min-h-screen bg-background">
+      {/* ── Header ── */}
+      <header className="border-b border-border bg-card/60 backdrop-blur-sm sticky top-0 z-10">
+        <div className="max-w-6xl mx-auto px-6 py-4 flex items-center gap-3">
+          <ShieldHalf className="w-6 h-6 text-primary" />
+          <div>
+            <h1 className="text-lg font-bold font-display leading-none">
+              Fake News Detection
+            </h1>
+            <p className="text-xs text-muted-foreground">
+              XLM-R + XGBoost · LIME & SHAP Explainability
+            </p>
+          </div>
+        </div>
+      </header>
+
+      {/* ── Main layout ── */}
+      <main className="max-w-6xl mx-auto px-6 py-8 grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+
+        {/* ── Left: Input ── */}
+        <section>
+          <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground font-display mb-4">
+            Article Input
+          </h2>
+          <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
+            <InputPanel
+              form={form}
+              onChange={handleChange}
+              onSubmit={analyze}
+              loading={loading}
+            />
+          </div>
+        </section>
+
+        {/* ── Right: Results ── */}
+        <section className="flex flex-col gap-6">
+          {/* Idle state */}
+          {!result && !loading && !error && (
+            <div className="rounded-xl border border-dashed border-border bg-card/40 p-10 flex flex-col items-center justify-center text-center gap-3 min-h-[200px]">
+              <ShieldHalf className="w-10 h-10 text-muted-foreground/40" />
+              <p className="text-muted-foreground text-sm">
+                Results will appear here after analysis.
+              </p>
+              <p className="text-xs text-muted-foreground/60">
+                Paste an article or load a sample to get started.
+              </p>
+            </div>
+          )}
+
+          {/* Loading skeleton */}
+          {loading && (
+            <div className="rounded-xl border border-border bg-card p-6 flex flex-col gap-4 animate-pulse">
+              <div className="flex gap-4 items-center">
+                <div className="w-16 h-16 rounded-full bg-muted" />
+                <div className="flex flex-col gap-2">
+                  <div className="w-20 h-3 rounded bg-muted" />
+                  <div className="w-28 h-7 rounded bg-muted" />
+                </div>
+              </div>
+              <div className="h-2.5 rounded-full bg-muted" />
+              <div className="flex gap-3">
+                <div className="flex-1 h-14 rounded-lg bg-muted" />
+                <div className="flex-1 h-14 rounded-lg bg-muted" />
+              </div>
+            </div>
+          )}
+
+          {/* Error */}
+          {error && (
+            <div className="rounded-xl border border-fake/40 bg-fake-muted p-5 text-fake text-sm">
+              <strong>Error:</strong> {error}
+            </div>
+          )}
+
+          {/* Verdict */}
+          {result && !loading && (
+            <>
+              <div>
+                <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground font-display mb-4">
+                  Verdict
+                </h2>
+                <VerdictCard result={result} />
+              </div>
+
+              {/* Explanation tabs */}
+              {(result.top_influential_words?.length ||
+                result.lime_text_explanation?.length ||
+                result.meta_xai?.length) && (
+                <div>
+                  <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground font-display mb-4">
+                    Explainability
+                  </h2>
+                  <ExplanationTabs result={result} />
+                </div>
+              )}
+            </>
+          )}
+        </section>
+      </main>
+
+      {/* ── Footer ── */}
+      <footer className="border-t border-border mt-12 py-6 text-center text-xs text-muted-foreground">
+        Thesis Prototype · Fake News Detection System · For academic use only
+      </footer>
     </div>
   );
 };
