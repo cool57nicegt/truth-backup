@@ -29,7 +29,9 @@ export interface PredictionResult {
   text_probabilities?: Record<string, number>;
   is_fake: boolean;
   highlighted_html?: string;
-  tokens?: { token: string; importance: number }[];
+  tokens?: string[];
+  token_importances?: number[];
+  grad_token_importances?: number[];
   top_influential_words?: TopWord[];
   lime_text_explanation?: LimeItem[];
   meta_xai?: ShapItem[];

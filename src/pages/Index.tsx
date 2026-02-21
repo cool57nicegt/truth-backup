@@ -158,9 +158,10 @@ const Index = () => {
               </div>
 
               {/* Explanation tabs */}
-              {(result.top_influential_words?.length ||
+          {(result.top_influential_words?.length ||
                 result.lime_text_explanation?.length ||
-                result.meta_xai?.length) && (
+                result.meta_xai?.length ||
+                result.grad_token_importances?.length) && (
                 <div>
                   <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground font-display mb-4">
                     Explainability
