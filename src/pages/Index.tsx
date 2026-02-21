@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTheme } from "next-themes";
-import { FormData, PredictionResult, MOCK_RESULT } from "@/types/detector";
+import { FormData, PredictionResult } from "@/types/detector";
 import { InputPanel } from "@/components/detector/InputPanel";
 import { VerdictCard } from "@/components/detector/VerdictCard";
 import { ExplanationTabs } from "@/components/detector/ExplanationTabs";
@@ -49,10 +49,8 @@ const Index = () => {
       if (data.error) throw new Error(data.error);
       setResult(data as PredictionResult);
     } catch (err: unknown) {
-      // ② FALLBACK: use mock data when Flask is unreachable (great for UI dev!)
-      console.warn("Flask unreachable, using mock result:", err);
-      await new Promise((r) => setTimeout(r, 1200)); // simulate latency
-      setResult(MOCK_RESULT);
+      const message = err instanceof Error ? err.message : "Could not reach the Flask server.";
+      setError(message);
     } finally {
       setLoading(false);
     }
