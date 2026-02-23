@@ -97,7 +97,8 @@ def home():
 
 def predict():
     data = request.get_json()
-    text = data.get("content", "").strip()
+    headline = data.get("headline", "").strip()
+    content = data.get("content", "").strip()
     metadata = data.get("metadata", {})
     meta_explanations = None
 
@@ -105,10 +106,26 @@ def predict():
     use_lime = bool(data.get("explain_lime", False))
 
     # Check if inputs are actually provided
-    text_available = bool(text)
+    headline_available = bool(headline)
+    content_available = bool(content)
+    text_available = headline_available or content_available
+    
+    # Combine headline and content for prediction with a separator
+    if headline_available and content_available:
+        combined_text = headline + " [SEP] " + content
+        sep_idx = len(headline) + 1  # Position of '[SEP]' start
+        sep_end_idx = sep_idx + 6    # Position after '[SEP] '
+    elif headline_available:
+        combined_text = headline
+        sep_idx = None
+        sep_end_idx = None
+    else:
+        combined_text = content
+        sep_idx = None
+        sep_end_idx = None
     
     # Detect language of the input text (if any)
-    detected_lang = detect_language(text) if text_available else "unknown"
+    detected_lang = detect_language(combined_text) if text_available else "unknown"
 
     # Check if metadata has any non-empty fields
     meta_has_content = any([
@@ -118,13 +135,13 @@ def predict():
     ])
 
     if not text_available and not meta_has_content:
-        return jsonify({"error": "Please provide either text content or metadata"}), 400
+        return jsonify({"error": "Please provide either text content (headline or content) or metadata"}), 400
 
     # ---- TEXT MODEL (if text provided) ----
     if text_available:
         # Use fast tokenizer to get offsets for token->char mapping
         inputs = tokenizer(
-            text,
+            combined_text,
             return_tensors="pt",
             truncation=True,
             padding=True,
@@ -336,7 +353,7 @@ def predict():
     if text_available and use_lime:
         try:
             exp = lime_text_explainer.explain_instance(
-                text,
+                combined_text,
                 predict_text_proba,
                 num_features=10,
                 labels=[predicted_class],
@@ -356,6 +373,13 @@ def predict():
     token_importances = None
     tokens_list = None
     top_words = None
+    headline_highlighted_html = None
+    content_highlighted_html = None
+    headline_token_importances = None
+    content_token_importances = None
+    headline_tokens = None
+    content_tokens = None
+    
     if text_available:
         try:
             offset_mapping = inputs.get("offset_mapping")[0].tolist()
@@ -388,11 +412,27 @@ def predict():
             
             norm_scores = [abs(s) / max_abs for s in token_scores]
 
-            raw_text = text
+            raw_text = combined_text
+            
+            # Helper function to determine which part a character belongs to
+            def get_text_part(char_idx):
+                """Returns 'headline', 'content', or None for separator"""
+                if headline_available and content_available:
+                    if char_idx < sep_idx:
+                        return 'headline'
+                    elif char_idx < sep_end_idx:
+                        return None  # Separator
+                    else:
+                        return 'content'
+                elif headline_available:
+                    return 'headline'
+                else:
+                    return 'content'
             
             # Build character-level highlighting to preserve word boundaries
             char_scores = [0.0] * len(raw_text)
             char_polarity = ['neutral'] * len(raw_text)
+            char_part = [None] * len(raw_text)
             
             for idx, (off, score) in enumerate(zip(offset_mapping, token_scores)):
                 start, end = off
@@ -408,71 +448,139 @@ def predict():
                 if abs(score) >= threshold:
                     for pos in range(start, end):
                         char_scores[pos] = max(char_scores[pos], abs(score))
+                        part = get_text_part(pos)
+                        if part is not None:  # Don't mark separator
+                            char_part[pos] = part
                         if score > 0:
                             char_polarity[pos] = 'positive'
                         elif score < 0 and char_polarity[pos] != 'positive':
                             char_polarity[pos] = 'negative'
             
-            # Build HTML by merging consecutive characters with same styling
-            html_parts = []
-            i = 0
-            while i < len(raw_text):
-                if char_scores[i] == 0.0:
-                    # Non-highlighted character
-                    j = i
-                    while j < len(raw_text) and char_scores[j] == 0.0:
-                        j += 1
-                    html_parts.append(raw_text[i:j])
-                    i = j
-                else:
-                    # Highlighted character(s) - merge consecutive
-                    score = char_scores[i]
-                    polarity = char_polarity[i]
-                    j = i
-                    while j < len(raw_text) and abs(char_scores[j] - score) < 0.01 and char_polarity[j] == polarity:
-                        j += 1
-                    
-                    norm = score / max_abs if max_abs > 0 else 0
-                    if polarity == 'positive':
-                        if is_fake_label:
-                            # If prediction is FAKE, important words should be RED
-                            color = f'rgba(220,20,60,{0.1 + 0.8*norm})' 
-                        else:
-                            # If prediction is REAL, important words should be GREEN
-                            color = f'rgba(34,139,34,{0.1 + 0.8*norm})'
+            # Helper function to build HTML from char_scores and text
+            def build_highlighted_html(text_segment, start_idx, end_idx):
+                """Build HTML for a specific text segment"""
+                html_parts = []
+                i = start_idx
+                while i < end_idx:
+                    if char_scores[i] == 0.0:
+                        # Non-highlighted character
+                        j = i
+                        while j < end_idx and char_scores[j] == 0.0:
+                            j += 1
+                        html_parts.append(raw_text[i:j])
+                        i = j
                     else:
-                        color = f'rgba(100,100,100,{0.05 + 0.15*norm})'   # Gray for opposing
-                    
-                    safe_span = f"<span style=\"background:{color}; padding:0 2px; border-radius:2px;\">{raw_text[i:j]}</span>"
-                    html_parts.append(safe_span)
-                    i = j
-
-            highlighted_html = ''.join(html_parts)
+                        # Highlighted character(s) - merge consecutive
+                        score = char_scores[i]
+                        polarity = char_polarity[i]
+                        j = i
+                        while j < end_idx and abs(char_scores[j] - score) < 0.01 and char_polarity[j] == polarity:
+                            j += 1
+                        
+                        norm = score / max_abs if max_abs > 0 else 0
+                        if polarity == 'positive':
+                            if is_fake_label:
+                                # If prediction is FAKE, important words should be RED
+                                color = f'rgba(220,20,60,{0.1 + 0.8*norm})' 
+                            else:
+                                # If prediction is REAL, important words should be GREEN
+                                color = f'rgba(34,139,34,{0.1 + 0.8*norm})'
+                        else:
+                            color = f'rgba(100,100,100,{0.05 + 0.15*norm})'   # Gray for opposing
+                        
+                        safe_span = f"<span style=\"background:{color}; padding:0 2px; border-radius:2px;\">{raw_text[i:j]}</span>"
+                        html_parts.append(safe_span)
+                        i = j
+                
+                return ''.join(html_parts)
+            
+            # Build separate highlighted HTML for headline and content
+            if headline_available:
+                headline_highlighted_html = build_highlighted_html(headline, 0, len(headline))
+            
+            if content_available:
+                content_start = sep_end_idx if (headline_available and content_available) else 0
+                content_highlighted_html = build_highlighted_html(content, content_start, len(raw_text))
+            
             token_importances = [float(x) for x in token_scores]
+            
+            # Helper to get token importances for a specific part
+            def get_importances_for_part(part_name):
+                """Get token importances filtered for a specific part (headline or content)"""
+                importances = []
+                for idx, (off, score) in enumerate(zip(offset_mapping, token_scores)):
+                    start, end = off
+                    if start == end or start >= len(raw_text) or end > len(raw_text):
+                        continue
+                    
+                    # Check if this token belongs to the requested part
+                    mid_point = (start + end) // 2
+                    token_part = get_text_part(mid_point)
+                    
+                    if token_part == part_name:
+                        importances.append(float(score))
+                
+                return importances if importances else None
+            
+            # Helper to get tokens for a specific part
+            def get_tokens_for_part(part_name):
+                """Get token strings filtered for a specific part (headline or content)"""
+                part_tokens = []
+                for idx, (token, off) in enumerate(zip(tokens, offset_mapping)):
+                    start, end = off
+                    if start == end or start >= len(raw_text) or end > len(raw_text):
+                        continue
+                    
+                    mid_point = (start + end) // 2
+                    token_part = get_text_part(mid_point)
+                    
+                    if token_part == part_name:
+                        part_tokens.append(token)
+                
+                return part_tokens if part_tokens else None
+            
+            headline_token_importances = get_importances_for_part('headline') if headline_available else None
+            content_token_importances = get_importances_for_part('content') if content_available else None
+            headline_tokens = get_tokens_for_part('headline') if headline_available else None
+            content_tokens = get_tokens_for_part('content') if content_available else None
 
             # --- Top-N influential words (group subwords into full words) ---
             try:
-                word_token_map = {}  # full_word -> list of (token_idx, score)
+                word_token_map = {}  # full_word -> list of (token_idx, score, part)
                 
                 # Group tokens into full words for SentencePiece (XLM-R)
                 current_word = ""
                 current_tokens = []
+                current_part = None
+                
                 for tidx, (token, off) in enumerate(zip(tokens, offset_mapping)):
                     tstart, tend = off
                     if tstart == tend or tidx >= len(token_scores):
                         continue
                     
                     token_text = raw_text[tstart:tend] if tstart < len(raw_text) and tend <= len(raw_text) else ""
+                    mid_point = (tstart + tend) // 2
+                    token_part = get_text_part(mid_point)
+                    
+                    # Skip separator tokens
+                    if token_part is None:
+                        if current_word and current_tokens:
+                            word_token_map[current_word] = (current_tokens, current_part)
+                        current_word = ""
+                        current_tokens = []
+                        current_part = None
+                        continue
                     
                     # For SentencePiece, '▁' indicates word start
                     if token.startswith('▁'):
                         # Start of new word
                         if current_word and current_tokens:
                             # Save previous word
-                            word_token_map[current_word] = current_tokens
+                            word_token_map[current_word] = (current_tokens, current_part)
                         # Start new word
                         current_word = token_text
                         current_tokens = [(tidx, token_scores[tidx])]
+                        current_part = token_part
                     else:
                         # Continuation of current word
                         if current_word:
@@ -481,11 +589,11 @@ def predict():
             
                 # Don't forget the last word
                 if current_word and current_tokens:
-                    word_token_map[current_word] = current_tokens
+                    word_token_map[current_word] = (current_tokens, current_part)
                 
                 # Now aggregate scores per full word
                 top_words = []
-                for word, token_list in word_token_map.items():
+                for word, (token_list, part) in word_token_map.items():
                     word = word.strip().lower()
                     # Normalize: strip surrounding punctuation but keep internal
                     word = re.sub(r"^[^\w'\-]+|[^\w'\-]+$", "", word)
@@ -499,7 +607,12 @@ def predict():
                     # Aggregate: use max absolute score
                     max_score = max(token_list, key=lambda x: abs(x[1]))[1]
                     polarity = 'for' if max_score > 0 else ('against' if max_score < 0 else 'neutral')
-                    top_words.append({"word": word.capitalize(), "score": float(max_score), "polarity": polarity})
+                    top_words.append({
+                        "word": word.capitalize(), 
+                        "score": float(max_score), 
+                        "polarity": polarity,
+                        "part": part  # Track which part this word comes from
+                    })
 
                 # Sort by absolute importance
                 top_words.sort(key=lambda x: abs(x['score']), reverse=True)
@@ -512,6 +625,10 @@ def predict():
             print(f"DEBUG: Final response = {top_words}")
 
         # --- Gradient-based token importance (saliency via ||∂logit/∂embedding||) ---
+        grad_token_importances = None
+        headline_grad_token_importances = None
+        content_grad_token_importances = None
+        
         try:
             # Reuse the same tokenization as attention-based explanation
             grad_inputs = {
@@ -556,6 +673,30 @@ def predict():
             grad_scores = grad_scores / max_grad
 
             grad_token_importances = [float(v) for v in grad_scores.detach().cpu()]
+            
+            # Recalculate using gradient scores instead
+            try:
+                grad_importances_headline = []
+                grad_importances_content = []
+                
+                for idx, (off, score) in enumerate(zip(offset_mapping, grad_scores.detach().cpu().tolist())):
+                    start, end = off
+                    if start == end or start >= len(raw_text) or end > len(raw_text):
+                        continue
+                    
+                    mid_point = (start + end) // 2
+                    token_part = get_text_part(mid_point)
+                    
+                    if token_part == 'headline':
+                        grad_importances_headline.append(float(score))
+                    elif token_part == 'content':
+                        grad_importances_content.append(float(score))
+                
+                headline_grad_token_importances = grad_importances_headline if grad_importances_headline else None
+                content_grad_token_importances = grad_importances_content if grad_importances_content else None
+            except Exception as e:
+                print(f"DEBUG: gradient filtering error: {e}")
+                
         except Exception as e:
             print(f"DEBUG: gradient-based saliency error: {e}")
             grad_token_importances = None
@@ -571,11 +712,32 @@ def predict():
         } if text_available else None,
         "text_used": text_available,
         "metadata_used": meta_available,
+        
+        # Legacy combined fields (for backward compatibility)
         "tokens": tokens_list if text_available else [],
         "token_importances": token_importances if text_available else None,
         "grad_token_importances": grad_token_importances if text_available else None,
+        "highlighted_html": headline_highlighted_html or content_highlighted_html or "",
+        
+        # New separated fields for headline and content
+        "headline_available": headline_available,
+        "content_available": content_available,
+        "headline": headline if headline_available else None,
+        "content": content if content_available else None,
+        
+        # Headline visualizations
+        "headline_tokens": headline_tokens if headline_available else None,
+        "headline_token_importances": headline_token_importances if headline_available else None,
+        "headline_grad_token_importances": headline_grad_token_importances if headline_available else None,
+        "headline_highlighted_html": headline_highlighted_html or "",
+        
+        # Content visualizations
+        "content_tokens": content_tokens if content_available else None,
+        "content_token_importances": content_token_importances if content_available else None,
+        "content_grad_token_importances": content_grad_token_importances if content_available else None,
+        "content_highlighted_html": content_highlighted_html or "",
+        
         "lime_text_explanation": lime_text_explanation or [],  # Default to empty list
-        "highlighted_html": highlighted_html or "",
         "top_influential_words": top_words or [],
         "is_fake": is_fake_label,
         "meta_xai": meta_explanations or [],  # Default to empty list

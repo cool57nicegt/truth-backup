@@ -46,7 +46,7 @@ export function GradientSaliency({
       </p>
 
       <div
-        className="flex flex-wrap gap-[3px] leading-relaxed transition-opacity duration-500"
+        className="flex flex-wrap gap-[0px] leading-relaxed transition-opacity duration-500"
         style={{ opacity: visible ? 1 : 0 }}
       >
         {filtered.map((t, i) => {

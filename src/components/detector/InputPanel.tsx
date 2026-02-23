@@ -8,7 +8,12 @@ interface InputPanelProps {
   loading: boolean;
 }
 
-export function InputPanel({ form, onChange, onSubmit, loading }: InputPanelProps) {
+export function InputPanel({
+  form,
+  onChange,
+  onSubmit,
+  loading,
+}: InputPanelProps) {
   const loadSample = () => {
     (Object.keys(SAMPLE_ARTICLE) as (keyof FormData)[]).forEach((key) => {
       onChange(key, SAMPLE_ARTICLE[key]);
@@ -34,8 +39,8 @@ export function InputPanel({ form, onChange, onSubmit, loading }: InputPanelProp
 
       {/* Article Text */}
       <div className="flex flex-col gap-2">
-        <label className="flex items-center gap-2 text-sm font-medium text-foreground font-display">
-          <Newspaper className="w-4 h-4 text-primary" />
+        <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground font-display">
+          {/* <Newspaper className="w-4 h-4 text-primary" /> */}
           News Content
         </label>
         <textarea
@@ -48,65 +53,67 @@ export function InputPanel({ form, onChange, onSubmit, loading }: InputPanelProp
       </div>
 
       {/* Metadata */}
-      <div className="rounded-lg border border-border bg-muted/50 p-4 flex flex-col gap-4">
+      <div className="flex flex-col gap-2">
         <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground font-display">
-          Article Metadata <span className="normal-case font-normal">(optional)</span>
+          Article Metadata{" "}
+          <span className="normal-case font-normal">(optional)</span>
         </p>
+        <div className="rounded-lg border border-border bg-muted/50 p-4 flex flex-col gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* URL */}
+            <div className="sm:col-span-2 flex flex-col gap-1.5">
+              <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Link className="w-3.5 h-3.5" /> Article URL
+              </label>
+              <input
+                type="url"
+                value={form.url}
+                onChange={(e) => onChange("url", e.target.value)}
+                placeholder="https://example.com/news/..."
+                className="w-full rounded-md bg-input border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
+              />
+            </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {/* URL */}
-          <div className="sm:col-span-2 flex flex-col gap-1.5">
-            <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Link className="w-3.5 h-3.5" /> Article URL
-            </label>
-            <input
-              type="url"
-              value={form.url}
-              onChange={(e) => onChange("url", e.target.value)}
-              placeholder="https://example.com/news/..."
-              className="w-full rounded-md bg-input border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
-            />
-          </div>
+            {/* Date */}
+            <div className="flex flex-col gap-1.5">
+              <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Calendar className="w-3.5 h-3.5" /> Publication Date
+              </label>
+              <input
+                type="date"
+                value={form.publication_date}
+                onChange={(e) => onChange("publication_date", e.target.value)}
+                className="w-full rounded-md bg-input border border-border px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
+              />
+            </div>
 
-          {/* Date */}
-          <div className="flex flex-col gap-1.5">
-            <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Calendar className="w-3.5 h-3.5" /> Publication Date
-            </label>
-            <input
-              type="date"
-              value={form.publication_date}
-              onChange={(e) => onChange("publication_date", e.target.value)}
-              className="w-full rounded-md bg-input border border-border px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
-            />
-          </div>
+            {/* Author */}
+            <div className="flex flex-col gap-1.5">
+              <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <User className="w-3.5 h-3.5" /> Author
+              </label>
+              <input
+                type="text"
+                value={form.author}
+                onChange={(e) => onChange("author", e.target.value)}
+                placeholder="e.g., Juan Dela Cruz"
+                className="w-full rounded-md bg-input border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
+              />
+            </div>
 
-          {/* Author */}
-          <div className="flex flex-col gap-1.5">
-            <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <User className="w-3.5 h-3.5" /> Author
-            </label>
-            <input
-              type="text"
-              value={form.author}
-              onChange={(e) => onChange("author", e.target.value)}
-              placeholder="e.g., Juan Dela Cruz"
-              className="w-full rounded-md bg-input border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
-            />
-          </div>
-
-          {/* Brand */}
-          <div className="sm:col-span-2 flex flex-col gap-1.5">
-            <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Tag className="w-3.5 h-3.5" /> News Brand / Source
-            </label>
-            <input
-              type="text"
-              value={form.brand}
-              onChange={(e) => onChange("brand", e.target.value)}
-              placeholder="e.g., Manila Times"
-              className="w-full rounded-md bg-input border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
-            />
+            {/* Brand */}
+            <div className="sm:col-span-2 flex flex-col gap-1.5">
+              <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Tag className="w-3.5 h-3.5" /> News Brand / Source
+              </label>
+              <input
+                type="text"
+                value={form.brand}
+                onChange={(e) => onChange("brand", e.target.value)}
+                placeholder="e.g., Manila Times"
+                className="w-full rounded-md bg-input border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
+              />
+            </div>
           </div>
         </div>
       </div>
