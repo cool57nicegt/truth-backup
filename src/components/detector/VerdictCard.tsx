@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { PredictionResult } from "@/types/detector";
-import { ShieldCheck, ShieldAlert, AlertTriangle, Globe, Layers } from "lucide-react";
+import { ShieldCheck, ShieldAlert, AlertTriangle, Globe, Layers, Brain, Database } from "lucide-react";
 
 interface VerdictCardProps {
   result: PredictionResult;
@@ -93,10 +93,93 @@ function HalfPieGauge({
   );
 }
 
+// Animated split bar meter — shows Real vs Fake as opposing fills
+function ConfidenceMeter({
+  realPct,
+  fakePct,
+  label,
+  icon,
+  delay = 0,
+}: {
+  realPct: number;
+  fakePct: number;
+  label: string;
+  icon: React.ReactNode;
+  delay?: number;
+}) {
+  const [animated, setAnimated] = useState(false);
+
+  useEffect(() => {
+    const t = setTimeout(() => setAnimated(true), delay);
+    return () => clearTimeout(t);
+  }, [delay]);
+
+  const realWidth = animated ? realPct : 0;
+  const fakeWidth = animated ? fakePct : 0;
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          {icon}
+          <span className="text-sm font-medium text-foreground">{label}</span>
+        </div>
+        <div className="flex items-center gap-2 text-xs font-medium font-display">
+          <span className="text-real">Real {realPct.toFixed(1)}%</span>
+          <span className="text-muted-foreground">·</span>
+          <span className="text-fake">Fake {fakePct.toFixed(1)}%</span>
+        </div>
+      </div>
+      {/* The bar */}
+      <div className="relative h-5 rounded-full overflow-hidden bg-muted/60 border border-border">
+        {/* Real fill — grows from left */}
+        <div
+          className="absolute inset-y-0 left-0 rounded-l-full"
+          style={{
+            width: `${realWidth}%`,
+            background: `linear-gradient(90deg, hsl(var(--real)) 0%, hsl(142 60% 45%) 100%)`,
+            transition: "width 1s cubic-bezier(0.34, 1.56, 0.64, 1)",
+            boxShadow: realWidth > 5 ? "inset 0 1px 2px rgba(255,255,255,0.3), 2px 0 8px hsl(142 60% 35% / 0.3)" : "none",
+          }}
+        />
+        {/* Fake fill — grows from right */}
+        <div
+          className="absolute inset-y-0 right-0 rounded-r-full"
+          style={{
+            width: `${fakeWidth}%`,
+            background: `linear-gradient(270deg, hsl(var(--fake)) 0%, hsl(0 75% 60%) 100%)`,
+            transition: "width 1s cubic-bezier(0.34, 1.56, 0.64, 1)",
+            boxShadow: fakeWidth > 5 ? "inset 0 1px 2px rgba(255,255,255,0.3), -2px 0 8px hsl(0 75% 50% / 0.3)" : "none",
+          }}
+        />
+        {/* Center divider spark */}
+        {animated && (
+          <div
+            className="absolute inset-y-0 w-0.5 bg-background/80 z-10"
+            style={{
+              left: `${realWidth}%`,
+              transition: "left 1s cubic-bezier(0.34, 1.56, 0.64, 1)",
+              boxShadow: "0 0 6px 1px hsl(var(--background) / 0.5)",
+            }}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function VerdictCard({ result }: VerdictCardProps) {
   const isFake = result.label === "Fake";
   const confidencePct = Math.round(result.confidence * 100);
   const isUncertain = result.prediction_state === "uncertain";
+
+  // Derive per-model probabilities
+  const textReal = result.raw_text_prob ? result.raw_text_prob[0] * 100 : null;
+  const textFake = result.raw_text_prob ? result.raw_text_prob[1] * 100 : null;
+  const metaReal = result.raw_meta_prob ? result.raw_meta_prob[0] * 100 : null;
+  const metaFake = result.raw_meta_prob ? result.raw_meta_prob[1] * 100 : null;
+
+  const showBreakdown = (result.text_used && textReal !== null) || (result.metadata_used && metaReal !== null);
 
   return (
     <div
@@ -143,24 +226,30 @@ export function VerdictCard({ result }: VerdictCardProps) {
         />
       </div>
 
-      {/* Raw probabilities */}
-      {result.text_probabilities && (
-        <div className="flex gap-3">
-          {Object.entries(result.text_probabilities).map(([cls, prob]) => (
-            <div
-              key={cls}
-              className="flex-1 rounded-lg bg-muted/60 border border-border px-3 py-2 flex flex-col items-center gap-1"
-            >
-              <span className="text-xs text-muted-foreground">{cls}</span>
-              <span
-                className={`font-bold font-display text-lg ${
-                  cls === "Fake" ? "text-fake" : "text-real"
-                }`}
-              >
-                {(prob * 100).toFixed(1)}%
-              </span>
-            </div>
-          ))}
+      {/* Confidence Breakdown */}
+      {showBreakdown && (
+        <div className="space-y-3">
+          <p className="text-xs uppercase tracking-widest text-muted-foreground font-display">
+            Confidence Breakdown
+          </p>
+          {result.text_used && textReal !== null && textFake !== null && (
+            <ConfidenceMeter
+              realPct={textReal}
+              fakePct={textFake}
+              label="XLM-R (Text)"
+              icon={<Brain className="w-4 h-4 text-primary" />}
+              delay={100}
+            />
+          )}
+          {result.metadata_used && metaReal !== null && metaFake !== null && (
+            <ConfidenceMeter
+              realPct={metaReal}
+              fakePct={metaFake}
+              label="XGBoost (Metadata)"
+              icon={<Database className="w-4 h-4 text-primary" />}
+              delay={300}
+            />
+          )}
         </div>
       )}
 
