@@ -17,7 +17,7 @@ export interface ShapItem {
 }
 
 export interface PredictionResult {
-  label: "Fake" | "Real";
+  label: string;
   confidence: number;
   detected_language: string;
   language_caution: boolean;
@@ -56,7 +56,7 @@ export const SAMPLE_ARTICLE: FormData = {
 
 // Mock result for UI testing (no Flask server needed)
 export const MOCK_RESULT: PredictionResult = {
-  label: "Fake",
+  label: "Not Credible",
   confidence: 0.823,
   detected_language: "en",
   language_caution: false,
