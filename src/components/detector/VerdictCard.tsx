@@ -125,9 +125,9 @@ function ConfidenceMeter({
           <span className="text-sm font-medium text-foreground">{label}</span>
         </div>
         <div className="flex items-center gap-2 text-xs font-medium font-display">
-          <span className="text-real">Real {realPct.toFixed(1)}%</span>
+          <span className="text-real">Credible {realPct.toFixed(1)}%</span>
           <span className="text-muted-foreground">·</span>
-          <span className="text-fake">Fake {fakePct.toFixed(1)}%</span>
+          <span className="text-fake">Not Credible {fakePct.toFixed(1)}%</span>
         </div>
       </div>
       {/* The bar */}
@@ -169,7 +169,7 @@ function ConfidenceMeter({
 }
 
 export function VerdictCard({ result }: VerdictCardProps) {
-  const isFake = result.label === "Fake";
+  const isFake = result.is_fake || result.label === "Fake" || result.label === "Not Credible";
   const confidencePct = Math.round(result.confidence * 100);
   const isUncertain = result.prediction_state === "uncertain";
 
