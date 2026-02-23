@@ -4,6 +4,7 @@ import { LimeView } from "./LimeView";
 import { ShapView } from "./ShapView";
 import { WordChips } from "./WordChips";
 import { GradientSaliency } from "./GradientSaliency";
+import { Heading, FileText } from "lucide-react";
 
 interface ExplanationTabsProps {
   result: PredictionResult;
@@ -13,10 +14,21 @@ type Tab = "textxai" | "lime" | "shap";
 
 export function ExplanationTabs({ result }: ExplanationTabsProps) {
   const [active, setActive] = useState<Tab>("textxai");
-  const isFake = result.label === "Fake";
+  const isFake = result.is_fake || result.label === "Fake" || result.label === "Not Credible";
 
-  const hasGrad = !!(result.tokens?.length && result.grad_token_importances?.length);
+  // Determine availability of separated headline/content data
+  const hasHeadlineGrad = !!(result.headline_tokens?.length && result.headline_grad_token_importances?.length);
+  const hasContentGrad = !!(result.content_tokens?.length && result.content_grad_token_importances?.length);
+  // Fallback to legacy combined fields
+  const hasLegacyGrad = !hasHeadlineGrad && !hasContentGrad && !!(result.tokens?.length && result.grad_token_importances?.length);
+
+  const hasGrad = hasHeadlineGrad || hasContentGrad || hasLegacyGrad;
   const hasWords = !!result.top_influential_words?.length;
+
+  // Split top words by part
+  const headlineWords = result.top_influential_words?.filter(w => w.part === "headline") ?? [];
+  const contentWords = result.top_influential_words?.filter(w => w.part === "content") ?? [];
+  const untaggedWords = result.top_influential_words?.filter(w => !w.part) ?? [];
 
   const tabs: { id: Tab; label: string; available: boolean }[] = [
     {
@@ -65,8 +77,74 @@ export function ExplanationTabs({ result }: ExplanationTabsProps) {
       <div className="rounded-lg border border-border bg-card p-5 min-h-[200px]">
         {active === "textxai" && (
           <div className="flex flex-col gap-6">
-            {/* Gradient Saliency first */}
-            {hasGrad && (
+
+            {/* ── Headline Section ── */}
+            {(hasHeadlineGrad || headlineWords.length > 0) && (
+              <div className="flex flex-col gap-4">
+                <div className="flex items-center gap-2">
+                  <Heading className="w-4 h-4 text-primary" />
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Headline
+                  </h3>
+                </div>
+
+                {hasHeadlineGrad && (
+                  <div>
+                    <p className="text-[11px] text-muted-foreground/70 mb-2">Gradient Saliency</p>
+                    <GradientSaliency
+                      tokens={result.headline_tokens!}
+                      importances={result.headline_grad_token_importances!}
+                      isFake={isFake}
+                    />
+                  </div>
+                )}
+
+                {headlineWords.length > 0 && (
+                  <div>
+                    <p className="text-[11px] text-muted-foreground/70 mb-2">Top Influential Words</p>
+                    <WordChips words={headlineWords} isFake={isFake} />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Separator between headline and content */}
+            {(hasHeadlineGrad || headlineWords.length > 0) && (hasContentGrad || contentWords.length > 0) && (
+              <hr className="border-border" />
+            )}
+
+            {/* ── Content Section ── */}
+            {(hasContentGrad || contentWords.length > 0) && (
+              <div className="flex flex-col gap-4">
+                <div className="flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-primary" />
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Content
+                  </h3>
+                </div>
+
+                {hasContentGrad && (
+                  <div>
+                    <p className="text-[11px] text-muted-foreground/70 mb-2">Gradient Saliency</p>
+                    <GradientSaliency
+                      tokens={result.content_tokens!}
+                      importances={result.content_grad_token_importances!}
+                      isFake={isFake}
+                    />
+                  </div>
+                )}
+
+                {contentWords.length > 0 && (
+                  <div>
+                    <p className="text-[11px] text-muted-foreground/70 mb-2">Top Influential Words</p>
+                    <WordChips words={contentWords} isFake={isFake} />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* ── Legacy / untagged fallback ── */}
+            {hasLegacyGrad && (
               <div>
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
                   Gradient Saliency
@@ -79,18 +157,12 @@ export function ExplanationTabs({ result }: ExplanationTabsProps) {
               </div>
             )}
 
-            {/* Separator if both exist */}
-            {hasGrad && hasWords && (
-              <hr className="border-border" />
-            )}
-
-            {/* Top Words second */}
-            {hasWords && (
+            {untaggedWords.length > 0 && !headlineWords.length && !contentWords.length && (
               <div>
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
                   Top Influential Words
                 </h3>
-                <WordChips words={result.top_influential_words!} isFake={isFake} />
+                <WordChips words={untaggedWords} isFake={isFake} />
               </div>
             )}
 

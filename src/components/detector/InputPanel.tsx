@@ -1,5 +1,5 @@
 import { FormData, SAMPLE_ARTICLE } from "@/types/detector";
-import { Newspaper, Link, Calendar, User, Tag, Sparkles } from "lucide-react";
+import { Newspaper, Link, Calendar, User, Tag, Sparkles, Heading } from "lucide-react";
 
 interface InputPanelProps {
   form: FormData;
@@ -17,6 +17,21 @@ export function InputPanel({ form, onChange, onSubmit, loading }: InputPanelProp
 
   return (
     <div className="flex flex-col gap-5">
+      {/* Headline */}
+      <div className="flex flex-col gap-2">
+        <label className="flex items-center gap-2 text-sm font-medium text-foreground font-display">
+          <Heading className="w-4 h-4 text-primary" />
+          Headline
+        </label>
+        <input
+          type="text"
+          value={form.headline}
+          onChange={(e) => onChange("headline", e.target.value)}
+          placeholder="Enter the article headline…"
+          className="w-full rounded-lg bg-muted border border-border px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
+        />
+      </div>
+
       {/* Article Text */}
       <div className="flex flex-col gap-2">
         <label className="flex items-center gap-2 text-sm font-medium text-foreground font-display">
@@ -100,7 +115,7 @@ export function InputPanel({ form, onChange, onSubmit, loading }: InputPanelProp
       <div className="flex gap-3">
         <button
           onClick={onSubmit}
-          disabled={loading || (!form.content.trim() && !form.url.trim())}
+          disabled={loading || (!form.headline.trim() && !form.content.trim() && !form.url.trim())}
           className="flex-1 flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground font-semibold font-display py-3 px-6 transition-all hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-primary/50"
         >
           {loading ? (
