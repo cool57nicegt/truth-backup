@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
 import { PredictionResult } from "@/types/detector";
-import { ShieldCheck, ShieldAlert, AlertTriangle, Globe, Layers, Brain, Database } from "lucide-react";
+import {
+  ShieldCheck,
+  ShieldAlert,
+  AlertTriangle,
+  Globe,
+  Layers,
+  Brain,
+  Database,
+} from "lucide-react";
 
 interface VerdictCardProps {
   result: PredictionResult;
@@ -22,7 +30,9 @@ function HalfPieGauge({
   const cy = 70;
   // Semicircle arc: from 180° to 0° (left to right)
   const circumference = Math.PI * R; // half circumference
-  const offset = animated ? circumference * (1 - confidencePct / 100) : circumference;
+  const offset = animated
+    ? circumference * (1 - confidencePct / 100)
+    : circumference;
 
   useEffect(() => {
     // Start from 0 then animate to value
@@ -35,7 +45,12 @@ function HalfPieGauge({
 
   return (
     <div className="flex flex-col items-center gap-1">
-      <svg width="140" height="80" viewBox="0 0 140 80" className="overflow-visible">
+      <svg
+        width="140"
+        height="80"
+        viewBox="0 0 140 80"
+        className="overflow-visible"
+      >
         {/* Background track */}
         <path
           d={arcPath}
@@ -53,7 +68,9 @@ function HalfPieGauge({
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={offset}
-          style={{ transition: "stroke-dashoffset 0.9s cubic-bezier(0.4,0,0.2,1)" }}
+          style={{
+            transition: "stroke-dashoffset 0.9s cubic-bezier(0.4,0,0.2,1)",
+          }}
         />
         {/* Center label */}
         <text
@@ -82,13 +99,13 @@ function HalfPieGauge({
         </text>
       </svg>
       {/* Label below */}
-      <span
+      {/* <span
         className={`text-xs font-medium font-display uppercase tracking-widest ${
           isFake ? "text-fake" : "text-real"
         }`}
       >
         {label}
-      </span>
+      </span> */}
     </div>
   );
 }
@@ -121,10 +138,10 @@ function ConfidenceMeter({
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          {icon}
+          {/* {icon} */}
           <span className="text-sm font-medium text-foreground">{label}</span>
         </div>
-        <div className="flex items-center gap-2 text-xs font-medium font-display">
+        <div className="flex items-center gap-2 text-xs font-semibold opacity-80 font-display">
           <span className="text-real">Credible {realPct.toFixed(1)}%</span>
           <span className="text-muted-foreground">·</span>
           <span className="text-fake">Not Credible {fakePct.toFixed(1)}%</span>
@@ -139,7 +156,10 @@ function ConfidenceMeter({
             width: `${realWidth}%`,
             background: `linear-gradient(90deg, hsl(var(--real)) 0%, hsl(142 60% 45%) 100%)`,
             transition: "width 1s cubic-bezier(0.34, 1.56, 0.64, 1)",
-            boxShadow: realWidth > 5 ? "inset 0 1px 2px rgba(255,255,255,0.3), 2px 0 8px hsl(142 60% 35% / 0.3)" : "none",
+            boxShadow:
+              realWidth > 5
+                ? "inset 0 1px 2px rgba(255,255,255,0.3), 2px 0 8px hsl(142 60% 35% / 0.3)"
+                : "none",
           }}
         />
         {/* Fake fill — grows from right */}
@@ -149,7 +169,10 @@ function ConfidenceMeter({
             width: `${fakeWidth}%`,
             background: `linear-gradient(270deg, hsl(var(--fake)) 0%, hsl(0 75% 60%) 100%)`,
             transition: "width 1s cubic-bezier(0.34, 1.56, 0.64, 1)",
-            boxShadow: fakeWidth > 5 ? "inset 0 1px 2px rgba(255,255,255,0.3), -2px 0 8px hsl(0 75% 50% / 0.3)" : "none",
+            boxShadow:
+              fakeWidth > 5
+                ? "inset 0 1px 2px rgba(255,255,255,0.3), -2px 0 8px hsl(0 75% 50% / 0.3)"
+                : "none",
           }}
         />
         {/* Center divider spark */}
@@ -169,7 +192,10 @@ function ConfidenceMeter({
 }
 
 export function VerdictCard({ result }: VerdictCardProps) {
-  const isFake = result.is_fake || result.label === "Fake" || result.label === "Not Credible";
+  const isFake =
+    result.is_fake ||
+    result.label === "Fake" ||
+    result.label === "Not Credible";
   const confidencePct = Math.round(result.confidence * 100);
   const isUncertain = result.prediction_state === "uncertain";
 
@@ -179,7 +205,9 @@ export function VerdictCard({ result }: VerdictCardProps) {
   const metaReal = result.raw_meta_prob ? result.raw_meta_prob[0] * 100 : null;
   const metaFake = result.raw_meta_prob ? result.raw_meta_prob[1] * 100 : null;
 
-  const showBreakdown = (result.text_used && textReal !== null) || (result.metadata_used && metaReal !== null);
+  const showBreakdown =
+    (result.text_used && textReal !== null) ||
+    (result.metadata_used && metaReal !== null);
 
   return (
     <div
@@ -275,7 +303,7 @@ export function VerdictCard({ result }: VerdictCardProps) {
           <Globe className="w-3.5 h-3.5 mt-0.5 shrink-0" />
           <span>
             Detected language:{" "}
-            <span className="text-foreground font-medium uppercase">
+            <span className="text-xs bg-primary/15 text-primary border border-primary/25 rounded-full px-2 py-0.5 uppercase">
               {result.detected_language}
             </span>
           </span>

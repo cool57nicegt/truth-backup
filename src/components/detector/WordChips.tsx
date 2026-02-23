@@ -6,17 +6,22 @@ interface WordChipsProps {
 }
 
 export function WordChips({ words, isFake }: WordChipsProps) {
-  if (!words.length) return <p className="text-sm text-muted-foreground">No data.</p>;
+  if (!words.length)
+    return <p className="text-sm text-muted-foreground">No data.</p>;
 
   return (
     <div className="flex flex-col gap-4">
       <p className="text-xs text-muted-foreground">
         Words colored{" "}
-        <span className={isFake ? "text-fake font-semibold" : "text-real font-semibold"}>
+        <span
+          className={
+            isFake ? "text-fake font-semibold" : "text-real font-semibold"
+          }
+        >
           {isFake ? "red" : "green"}
         </span>{" "}
-        push the prediction toward{" "}
-        <strong>{isFake ? "Fake" : "Real"}</strong>. Gray words push against it.
+        push the prediction toward <strong>{isFake ? "Fake" : "Real"}</strong>.
+        Gray words push against it.
       </p>
 
       <div className="flex flex-wrap gap-2">
@@ -29,7 +34,7 @@ export function WordChips({ words, isFake }: WordChipsProps) {
             <span
               key={i}
               title={`Score: ${w.score.toFixed(3)}`}
-              className={`inline-flex items-center rounded px-3 py-1.5 font-bold border transition-all ${
+              className={`inline-flex items-center rounded-full px-3 py-1.5 font-bold border transition-all ${
                 isFor
                   ? isFake
                     ? "bg-fake/20 border-fake/40 text-fake"
@@ -47,7 +52,9 @@ export function WordChips({ words, isFake }: WordChipsProps) {
       {/* Legend */}
       <div className="flex gap-4 text-xs text-muted-foreground pt-1">
         <span className="flex items-center gap-1.5">
-          <span className={`w-3 h-3 rounded-sm ${isFake ? "bg-fake" : "bg-real"}`} />
+          <span
+            className={`w-3 h-3 rounded-sm ${isFake ? "bg-fake" : "bg-real"}`}
+          />
           Supports prediction
         </span>
         <span className="flex items-center gap-1.5">
