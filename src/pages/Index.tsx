@@ -9,6 +9,7 @@ import { ShieldHalf, Sun, Moon } from "lucide-react";
 const FLASK_URL = "http://localhost:5000"; // ← change to your Flask server URL
 
 const EMPTY_FORM: FormData = {
+  headline: "",
   content: "",
   url: "",
   publication_date: "",
@@ -35,6 +36,7 @@ const Index = () => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          headline: form.headline,
           content: form.content,
           metadata: {
             url: form.url,

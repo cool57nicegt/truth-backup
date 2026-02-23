@@ -3,7 +3,8 @@
 export interface TopWord {
   word: string;
   score: number;
-  polarity: "for" | "against";
+  polarity: "for" | "against" | "neutral";
+  part?: "headline" | "content";
 }
 
 export interface LimeItem {
@@ -28,16 +29,36 @@ export interface PredictionResult {
   raw_meta_prob?: number[];
   text_probabilities?: Record<string, number>;
   is_fake: boolean;
+
+  // Legacy combined fields
   highlighted_html?: string;
   tokens?: string[];
   token_importances?: number[];
   grad_token_importances?: number[];
+
+  // Separated headline fields
+  headline_available?: boolean;
+  content_available?: boolean;
+  headline?: string;
+  content?: string;
+
+  headline_tokens?: string[];
+  headline_token_importances?: number[];
+  headline_grad_token_importances?: number[];
+  headline_highlighted_html?: string;
+
+  content_tokens?: string[];
+  content_token_importances?: number[];
+  content_grad_token_importances?: number[];
+  content_highlighted_html?: string;
+
   top_influential_words?: TopWord[];
   lime_text_explanation?: LimeItem[];
   meta_xai?: ShapItem[];
 }
 
 export interface FormData {
+  headline: string;
   content: string;
   url: string;
   publication_date: string;
@@ -47,6 +68,7 @@ export interface FormData {
 
 // Sample article for demo
 export const SAMPLE_ARTICLE: FormData = {
+  headline: "House panel dismisses 2 impeachment complaints vs Marcos",
   content: `The House Committee on Justice on Wednesday dismissed the impeachment complaints filed against President Ferdinand Marcos Jr., finding them insufficient in substance. The same panel found the complaints sufficient in form on Monday. For the first complaint, which was filed last Jan. 19 by lawyer Andre de Jesus, and endorsed by House Deputy Minority Leader and Pusong Pinoy Rep. Jernie Jett Nisay, 42 lawmakers voted to dismiss it, one voted to pass it, and three, from the Makabayan bloc, abstained.`,
   url: "https://www.manilatimes.net/2026/02/05/news/house-panel-dismisses-2-impeachment-complaints-vs-marcos/2271324",
   publication_date: "2026-02-05",
@@ -67,12 +89,16 @@ export const MOCK_RESULT: PredictionResult = {
   raw_meta_prob: [0.41, 0.59],
   text_probabilities: { Real: 0.177, Fake: 0.823 },
   is_fake: true,
+  headline_available: true,
+  content_available: true,
+  headline: "House panel dismisses 2 impeachment complaints vs Marcos",
+  content: "The House Committee on Justice on Wednesday dismissed the impeachment complaints...",
   top_influential_words: [
-    { word: "dismissed", score: 0.72, polarity: "for" },
-    { word: "impeachment", score: 0.61, polarity: "for" },
-    { word: "complaint", score: 0.44, polarity: "for" },
-    { word: "lawmakers", score: -0.33, polarity: "against" },
-    { word: "voted", score: -0.21, polarity: "against" },
+    { word: "Dismissed", score: 0.72, polarity: "for", part: "headline" },
+    { word: "Impeachment", score: 0.61, polarity: "for", part: "headline" },
+    { word: "Complaint", score: 0.44, polarity: "for", part: "content" },
+    { word: "Lawmakers", score: -0.33, polarity: "against", part: "content" },
+    { word: "Voted", score: -0.21, polarity: "against", part: "content" },
   ],
   lime_text_explanation: [
     { term: "dismissed", weight: 0.312 },
