@@ -112,9 +112,9 @@ def predict():
     
     # Combine headline and content for prediction with a separator
     if headline_available and content_available:
-        combined_text = headline + " [SEP] " + content
-        sep_idx = len(headline) + 1  # Position of '[SEP]' start
-        sep_end_idx = sep_idx + 6    # Position after '[SEP] '
+        combined_text = headline + " </s> " + content
+        sep_idx = len(headline) + 1  # Position of '</s>' start
+        sep_end_idx = sep_idx + 5    # Position after '</s> '
     elif headline_available:
         combined_text = headline
         sep_idx = None
@@ -887,6 +887,6 @@ def build_metadata_vector(raw_meta):
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=True)
     
  

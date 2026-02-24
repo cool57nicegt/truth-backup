@@ -28,14 +28,17 @@ export function GradientSaliency({
 
   const max = Math.max(...importances.map(Math.abs), 1e-9);
 
-  // Filter out special tokens like <s>, </s>, <pad>
+  // Updated Filter: Keep track of which token is the separator
   const filtered = tokens
-    .map((tok, i) => ({ token: tok, score: importances[i] ?? 0 }))
+    .map((tok, i) => ({
+      token: tok,
+      score: importances[i] ?? 0,
+      isSeparator: ["[SEP]", "</s>"].includes(tok), // Flag the break point
+    }))
     .filter(
       (t) =>
-        !["<s>", "</s>", "<pad>", "[CLS]", "[SEP]", "[PAD]"].includes(
-          t.token,
-        ) && t.token.trim().length > 0,
+        !["<s>", "<pad>", "[CLS]", "[PAD]"].includes(t.token) &&
+        (t.isSeparator || t.token.trim().length > 0),
     );
 
   return (
@@ -50,18 +53,16 @@ export function GradientSaliency({
         style={{ opacity: visible ? 1 : 0 }}
       >
         {filtered.map((t, i) => {
-          // 1. Calculate base normalization
+          // If this is the separator, render a visual gap instead of a word
+          if (t.isSeparator) {
+            return (
+              <div key={`sep-${i}`} className="w-full h-4" /> // This forces a line break
+              // OR use: <span key={`sep-${i}`} className="mx-2"> | </span>
+            );
+          }
+
           const norm = t.score / max;
-
-          // 2. APPLY THE CONTRAST CURVE:
-          // Instead of (0.08 + norm * 0.82), we use Math.pow.
-          // Power of 2 means a score of 0.2 becomes 0.04 (almost invisible)
-          // while a score of 0.9 stays bright at 0.81.
           const alpha = Math.pow(norm, 1);
-
-          // 3. THRESHOLDING:
-          // Only show the background if the importance is high enough.
-          // This removes the "light green box" from unimportant words.
           const hasHighlight = norm > 0.2;
 
           const bg = hasHighlight

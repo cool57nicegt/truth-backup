@@ -71,7 +71,7 @@ export const SAMPLE_ARTICLE: FormData = {
   headline: "House panel dismisses 2 impeachment complaints vs Marcos",
   content: `The House Committee on Justice on Wednesday dismissed the impeachment complaints filed against President Ferdinand Marcos Jr., finding them insufficient in substance. The same panel found the complaints sufficient in form on Monday. For the first complaint, which was filed last Jan. 19 by lawyer Andre de Jesus, and endorsed by House Deputy Minority Leader and Pusong Pinoy Rep. Jernie Jett Nisay, 42 lawmakers voted to dismiss it, one voted to pass it, and three, from the Makabayan bloc, abstained.`,
   url: "https://www.manilatimes.net/2026/02/05/news/house-panel-dismisses-2-impeachment-complaints-vs-marcos/2271324",
-  publication_date: "2026-02-05",
+  publication_date: "2016-02-05",
   author: "Reina C. Tolentino",
   brand: "Manila Times",
 };
@@ -92,7 +92,8 @@ export const MOCK_RESULT: PredictionResult = {
   headline_available: true,
   content_available: true,
   headline: "House panel dismisses 2 impeachment complaints vs Marcos",
-  content: "The House Committee on Justice on Wednesday dismissed the impeachment complaints...",
+  content:
+    "The House Committee on Justice on Wednesday dismissed the impeachment complaints...",
   top_influential_words: [
     { word: "Dismissed", score: 0.72, polarity: "for", part: "headline" },
     { word: "Impeachment", score: 0.61, polarity: "for", part: "headline" },

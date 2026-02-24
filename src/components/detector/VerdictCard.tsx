@@ -213,8 +213,8 @@ export function VerdictCard({ result }: VerdictCardProps) {
     <div
       className={`rounded-xl border p-6 flex flex-col gap-5 transition-all ${
         isFake
-          ? "bg-fake-muted border-fake glow-fake"
-          : "bg-real-muted border-real glow-real"
+          ? "hover:bg-fake-muted hover:border-fake hover:glow-fake"
+          : "hover:bg-real-muted hover:border-real hover:glow-real"
       }`}
     >
       {/* Main verdict + gauge row */}

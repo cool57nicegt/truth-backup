@@ -17,26 +17,48 @@ type TextSubView = "gradient" | "attention";
 export function ExplanationTabs({ result }: ExplanationTabsProps) {
   const [active, setActive] = useState<Tab>("textxai");
   const [textSubView, setTextSubView] = useState<TextSubView>("gradient");
-  const isFake = result.is_fake || result.label === "Fake" || result.label === "Not Credible";
+  const isFake =
+    result.is_fake ||
+    result.label === "Fake" ||
+    result.label === "Not Credible";
 
   // Gradient saliency data
-  const hasHeadlineGrad = !!(result.headline_tokens?.length && result.headline_grad_token_importances?.length);
-  const hasContentGrad = !!(result.content_tokens?.length && result.content_grad_token_importances?.length);
-  const hasLegacyGrad = !hasHeadlineGrad && !hasContentGrad && !!(result.tokens?.length && result.grad_token_importances?.length);
+  const hasHeadlineGrad = !!(
+    result.headline_tokens?.length &&
+    result.headline_grad_token_importances?.length
+  );
+  const hasContentGrad = !!(
+    result.content_tokens?.length &&
+    result.content_grad_token_importances?.length
+  );
+  const hasLegacyGrad =
+    !hasHeadlineGrad &&
+    !hasContentGrad &&
+    !!(result.tokens?.length && result.grad_token_importances?.length);
   const hasGrad = hasHeadlineGrad || hasContentGrad || hasLegacyGrad;
 
   // Token importance (attention-based) data
-  const hasHeadlineAttn = !!(result.headline_tokens?.length && result.headline_token_importances?.length);
-  const hasContentAttn = !!(result.content_tokens?.length && result.content_token_importances?.length);
-  const hasLegacyAttn = !hasHeadlineAttn && !hasContentAttn && !!(result.tokens?.length && result.token_importances?.length);
+  const hasHeadlineAttn = !!(
+    result.headline_tokens?.length && result.headline_token_importances?.length
+  );
+  const hasContentAttn = !!(
+    result.content_tokens?.length && result.content_token_importances?.length
+  );
+  const hasLegacyAttn =
+    !hasHeadlineAttn &&
+    !hasContentAttn &&
+    !!(result.tokens?.length && result.token_importances?.length);
   const hasAttn = hasHeadlineAttn || hasContentAttn || hasLegacyAttn;
 
   const hasWords = !!result.top_influential_words?.length;
 
   // Split top words by part
-  const headlineWords = result.top_influential_words?.filter(w => w.part === "headline") ?? [];
-  const contentWords = result.top_influential_words?.filter(w => w.part === "content") ?? [];
-  const untaggedWords = result.top_influential_words?.filter(w => !w.part) ?? [];
+  const headlineWords =
+    result.top_influential_words?.filter((w) => w.part === "headline") ?? [];
+  const contentWords =
+    result.top_influential_words?.filter((w) => w.part === "content") ?? [];
+  const untaggedWords =
+    result.top_influential_words?.filter((w) => !w.part) ?? [];
 
   const hasLime = !!result.lime_text_explanation?.length;
   const hasShap = !!result.meta_xai?.length;
@@ -60,16 +82,25 @@ export function ExplanationTabs({ result }: ExplanationTabsProps) {
 
     const headlineTokens = result.headline_tokens;
     const contentTokens = result.content_tokens;
-    const headlineScores = isGradient ? result.headline_grad_token_importances : result.headline_token_importances;
-    const contentScores = isGradient ? result.content_grad_token_importances : result.content_token_importances;
+    const headlineScores = isGradient
+      ? result.headline_grad_token_importances
+      : result.headline_token_importances;
+    const contentScores = isGradient
+      ? result.content_grad_token_importances
+      : result.content_token_importances;
 
     const hasHeadline = !!(headlineTokens?.length && headlineScores?.length);
     const hasContent = !!(contentTokens?.length && contentScores?.length);
 
     // Legacy fallback
     const legacyTokens = result.tokens;
-    const legacyScores = isGradient ? result.grad_token_importances : result.token_importances;
-    const hasLegacy = !hasHeadline && !hasContent && !!(legacyTokens?.length && legacyScores?.length);
+    const legacyScores = isGradient
+      ? result.grad_token_importances
+      : result.token_importances;
+    const hasLegacy =
+      !hasHeadline &&
+      !hasContent &&
+      !!(legacyTokens?.length && legacyScores?.length);
 
     const Component = isGradient ? GradientSaliency : TokenImportance;
 
@@ -83,7 +114,11 @@ export function ExplanationTabs({ result }: ExplanationTabsProps) {
                 Headline
               </span>
             </div>
-            <Component tokens={headlineTokens!} importances={headlineScores!} isFake={isFake} />
+            <Component
+              tokens={headlineTokens!}
+              importances={headlineScores!}
+              isFake={isFake}
+            />
           </div>
         )}
 
@@ -97,12 +132,20 @@ export function ExplanationTabs({ result }: ExplanationTabsProps) {
                 Content
               </span>
             </div>
-            <Component tokens={contentTokens!} importances={contentScores!} isFake={isFake} />
+            <Component
+              tokens={contentTokens!}
+              importances={contentScores!}
+              isFake={isFake}
+            />
           </div>
         )}
 
         {hasLegacy && (
-          <Component tokens={legacyTokens!} importances={legacyScores!} isFake={isFake} />
+          <Component
+            tokens={legacyTokens!}
+            importances={legacyScores!}
+            isFake={isFake}
+          />
         )}
 
         {!hasHeadline && !hasContent && !hasLegacy && (
@@ -127,25 +170,21 @@ export function ExplanationTabs({ result }: ExplanationTabsProps) {
               active === tab.id
                 ? "bg-card text-foreground shadow-sm"
                 : tab.available
-                ? "text-muted-foreground hover:text-foreground"
-                : "text-muted-foreground/40 cursor-not-allowed"
+                  ? "text-muted-foreground hover:text-foreground"
+                  : "text-muted-foreground/40 cursor-not-allowed"
             }`}
           >
             {tab.label}
-            {!tab.available && (
-              <span className="ml-1 text-[10px]">(n/a)</span>
-            )}
+            {!tab.available && <span className="ml-1 text-[10px]">(n/a)</span>}
           </button>
         ))}
       </div>
 
       {/* Tab content */}
       <div className="rounded-lg border border-border bg-card p-5 min-h-[200px]">
-
         {/* ===== TEXT ANALYSIS TAB ===== */}
         {active === "textxai" && (
           <div className="flex flex-col gap-5">
-
             {/* Sub-view toggle (swipe-style pills) */}
             {(hasGrad || hasAttn) && (
               <div className="flex flex-col gap-1">
@@ -219,15 +258,19 @@ export function ExplanationTabs({ result }: ExplanationTabsProps) {
                     </div>
                   )}
 
-                  {untaggedWords.length > 0 && !headlineWords.length && !contentWords.length && (
-                    <WordChips words={untaggedWords} isFake={isFake} />
-                  )}
+                  {untaggedWords.length > 0 &&
+                    !headlineWords.length &&
+                    !contentWords.length && (
+                      <WordChips words={untaggedWords} isFake={isFake} />
+                    )}
                 </div>
               </>
             )}
 
             {!hasGrad && !hasAttn && !hasWords && (
-              <p className="text-sm text-muted-foreground">No text analysis data available.</p>
+              <p className="text-sm text-muted-foreground">
+                No text analysis data available.
+              </p>
             )}
           </div>
         )}
@@ -260,7 +303,9 @@ export function ExplanationTabs({ result }: ExplanationTabsProps) {
             )}
 
             {!hasLime && !hasShap && (
-              <p className="text-sm text-muted-foreground">No model explanation data available.</p>
+              <p className="text-sm text-muted-foreground">
+                No model explanation data available.
+              </p>
             )}
           </div>
         )}
