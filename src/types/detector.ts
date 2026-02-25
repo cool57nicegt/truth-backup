@@ -66,15 +66,39 @@ export interface FormData {
   brand: string;
 }
 
-// Sample article for demo
-export const SAMPLE_ARTICLE: FormData = {
-  headline: "House panel dismisses 2 impeachment complaints vs Marcos",
-  content: `The House Committee on Justice on Wednesday dismissed the impeachment complaints filed against President Ferdinand Marcos Jr., finding them insufficient in substance. The same panel found the complaints sufficient in form on Monday. For the first complaint, which was filed last Jan. 19 by lawyer Andre de Jesus, and endorsed by House Deputy Minority Leader and Pusong Pinoy Rep. Jernie Jett Nisay, 42 lawmakers voted to dismiss it, one voted to pass it, and three, from the Makabayan bloc, abstained.`,
-  url: "https://www.manilatimes.net/2026/02/05/news/house-panel-dismisses-2-impeachment-complaints-vs-marcos/2271324",
-  publication_date: "2026-02-05",
-  author: "Reina C. Tolentino",
-  brand: "Manila Times",
-};
+// Sample articles for demo — add more entries to this array as needed
+export const SAMPLE_ARTICLES: { name: string; data: FormData }[] = [
+  {
+    name: "Impeachment Complaints vs Marcos",
+    data: {
+      headline: "House panel dismisses 2 impeachment complaints vs Marcos",
+      content: `The House Committee on Justice on Wednesday dismissed the impeachment complaints filed against President Ferdinand Marcos Jr., finding them insufficient in substance. The same panel found the complaints sufficient in form on Monday. For the first complaint, which was filed last Jan. 19 by lawyer Andre de Jesus, and endorsed by House Deputy Minority Leader and Pusong Pinoy Rep. Jernie Jett Nisay, 42 lawmakers voted to dismiss it, one voted to pass it, and three, from the Makabayan bloc, abstained.`,
+      url: "https://www.manilatimes.net/2026/02/05/news/house-panel-dismisses-2-impeachment-complaints-vs-marcos/2271324",
+      publication_date: "2026-02-05",
+      author: "Reina C. Tolentino",
+      brand: "Manila Times",
+    },
+  },
+  {
+    name: "Sample Fake News Article",
+    data: {
+      headline: "BREAKING: Secret underground tunnel found beneath Manila Bay",
+      content: `A mysterious underground tunnel stretching over 50 kilometers was allegedly discovered beneath Manila Bay by an anonymous group of explorers. The tunnel, which supposedly connects to an undisclosed government facility, has sparked widespread speculation on social media. No official government statement has been released, and multiple experts have questioned the authenticity of the photos circulating online.`,
+      url: "http://totally-real-news.blogspot.com/2026/02/secret-tunnel-manila-bay",
+      publication_date: "2026-02-10",
+      author: "",
+      brand: "",
+    },
+  },
+  // Add more samples here following the same pattern:
+  // {
+  //   name: "Short Display Name",
+  //   data: { headline: "...", content: "...", url: "...", publication_date: "...", author: "...", brand: "..." },
+  // },
+];
+
+// Backward compat
+export const SAMPLE_ARTICLE: FormData = SAMPLE_ARTICLES[0].data;
 
 // Mock result for UI testing (no Flask server needed)
 export const MOCK_RESULT: PredictionResult = {
