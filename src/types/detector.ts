@@ -55,6 +55,7 @@ export interface PredictionResult {
   top_influential_words?: TopWord[];
   lime_text_explanation?: LimeItem[];
   meta_xai?: ShapItem[];
+  ai_explanation?: string;
 }
 
 export interface FormData {
