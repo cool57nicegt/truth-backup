@@ -66,15 +66,52 @@ export interface FormData {
   brand: string;
 }
 
-// Sample article for demo
-export const SAMPLE_ARTICLE: FormData = {
-  headline: "House panel dismisses 2 impeachment complaints vs Marcos",
-  content: `The House Committee on Justice on Wednesday dismissed the impeachment complaints filed against President Ferdinand Marcos Jr., finding them insufficient in substance. The same panel found the complaints sufficient in form on Monday. For the first complaint, which was filed last Jan. 19 by lawyer Andre de Jesus, and endorsed by House Deputy Minority Leader and Pusong Pinoy Rep. Jernie Jett Nisay, 42 lawmakers voted to dismiss it, one voted to pass it, and three, from the Makabayan bloc, abstained.`,
-  url: "https://www.manilatimes.net/2026/02/05/news/house-panel-dismisses-2-impeachment-complaints-vs-marcos/2271324",
-  publication_date: "2016-02-05",
-  author: "Reina C. Tolentino",
-  brand: "Manila Times",
-};
+// Sample articles for demo — add more entries to this array as needed
+export const SAMPLE_ARTICLES: { name: string; data: FormData }[] = [
+  {
+    name: "Impeachment Complaints vs Marcos",
+    data: {
+      headline: "House panel dismisses 2 impeachment complaints vs Marcos",
+      content: `The House Committee on Justice on Wednesday dismissed the impeachment complaints filed against President Ferdinand Marcos Jr., finding them insufficient in substance. The same panel found the complaints sufficient in form on Monday. For the first complaint, which was filed last Jan. 19 by lawyer Andre de Jesus, and endorsed by House Deputy Minority Leader and Pusong Pinoy Rep. Jernie Jett Nisay, 42 lawmakers voted to dismiss it, one voted to pass it, and three, from the Makabayan bloc, abstained.`,
+      url: "https://www.manilatimes.net/2026/02/05/news/house-panel-dismisses-2-impeachment-complaints-vs-marcos/2271324",
+      publication_date: "2026-02-05",
+      author: "Reina C. Tolentino",
+      brand: "Manila Times",
+    },
+  },
+  {
+    name: "Senator Bato Confirms Harry Roque’s Second Passport Is Authentic!",
+    data: {
+      headline:
+        "Senator Bato Confirms Harry Roque’s Second Passport Is Authentic!",
+      content: `In what may be the most airtight forensic analysis since “nasaan ang Pangulo?”, Senator Ronald “Bato” dela Rosa has come forward to confirm the authenticity of former Presidential Spokesperson Harry Roque’s alleged second passport.
+
+      Roque recently took to social media to post a dramatic flat-lay of his cancelled Philippine passport, seemingly in response to swirling rumors that he holds multiple valid passports. The photo, taken under soft lighting and beside a cup of barako coffee, showed a passport with a clear perforation—standard in invalidated documents.
+
+      “Authentic ‘yan kasi may butas!” Senator Bato declared in an exclusive interview with The Adobo Chronicles, pausing dramatically before adding, “Eh di ba lahat ng totoo, may butas din?”
+
+      Pressed on whether the presence of a hole necessarily proves the passport’s authenticity and not, say, a hole punch from National Bookstore, Bato replied, “Ang sindikato ba marunong magbutas? I don’t think so.”
+
+      Political analysts are baffled but entertained. “This could be a new legal standard in the Philippines,” said Atty. Marupok Salvador. “We’re moving from ‘innocent until proven guilty’ to ‘authentic basta may butas.’”
+
+      Meanwhile, Roque has yet to clarify whether he was flexing his expired passport in defense, distraction, or simply nostalgia. “This was the passport I used in The Hague,” he posted, as netizens speculated whether the “second passport” was hidden behind the first in the photo like a Russian nesting doll.
+
+      As of press time, DFA has neither confirmed nor denied the existence of a second, third, or fourth Roque passport. However, an anonymous source hinted that the agency is now considering a new watermark for authentic documents: Senator Bato’s thumbs-up.`,
+      url: "http://totally-real-news.blogspot.com/2026/02/secret-tunnel-manila-bay",
+      publication_date: "2026-05-27",
+      author: "Pol Pinoy",
+      brand: "Adobo Chronicles",
+    },
+  },
+  // Add more samples here following the same pattern:
+  // {
+  //   name: "Short Display Name",
+  //   data: { headline: "...", content: "...", url: "...", publication_date: "...", author: "...", brand: "..." },
+  // },
+];
+
+// Backward compat
+export const SAMPLE_ARTICLE: FormData = SAMPLE_ARTICLES[0].data;
 
 // Mock result for UI testing (no Flask server needed)
 export const MOCK_RESULT: PredictionResult = {

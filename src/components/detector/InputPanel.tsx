@@ -1,5 +1,6 @@
-import { FormData, SAMPLE_ARTICLE } from "@/types/detector";
-import { Newspaper, Link, Calendar, User, Tag, Sparkles, Heading } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { FormData, SAMPLE_ARTICLES } from "@/types/detector";
+import { Newspaper, Link, Calendar, User, Tag, Sparkles, Heading, ChevronDown } from "lucide-react";
 
 interface InputPanelProps {
   form: FormData;
@@ -14,10 +15,25 @@ export function InputPanel({
   onSubmit,
   loading,
 }: InputPanelProps) {
-  const loadSample = () => {
-    (Object.keys(SAMPLE_ARTICLE) as (keyof FormData)[]).forEach((key) => {
-      onChange(key, SAMPLE_ARTICLE[key]);
+  const [showDropdown, setShowDropdown] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setShowDropdown(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  const loadSample = (index: number) => {
+    const sample = SAMPLE_ARTICLES[index].data;
+    (Object.keys(sample) as (keyof FormData)[]).forEach((key) => {
+      onChange(key, sample[key]);
     });
+    setShowDropdown(false);
   };
 
   return (
@@ -135,14 +151,30 @@ export function InputPanel({
           )}
         </button>
 
-        <button
-          onClick={loadSample}
-          disabled={loading}
-          className="flex items-center gap-1.5 rounded-lg border border-border bg-muted text-muted-foreground hover:text-foreground hover:border-primary/50 font-medium py-3 px-4 text-sm transition-all focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-40"
-        >
-          <Sparkles className="w-4 h-4" />
-          Sample
-        </button>
+        <div className="relative" ref={dropdownRef}>
+          <button
+            onClick={() => setShowDropdown((v) => !v)}
+            disabled={loading}
+            className="flex items-center gap-1.5 rounded-lg border border-border bg-muted text-muted-foreground hover:text-foreground hover:border-primary/50 font-medium py-3 px-4 text-sm transition-all focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-40"
+          >
+            <Sparkles className="w-4 h-4" />
+            Sample
+            <ChevronDown className="w-3.5 h-3.5" />
+          </button>
+          {showDropdown && (
+            <div className="absolute right-0 bottom-full mb-1 w-64 rounded-lg border border-border bg-popover shadow-lg z-50 py-1">
+              {SAMPLE_ARTICLES.map((sample, i) => (
+                <button
+                  key={i}
+                  onClick={() => loadSample(i)}
+                  className="w-full text-left px-4 py-2.5 text-sm text-popover-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+                >
+                  {sample.name}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

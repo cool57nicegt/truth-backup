@@ -65,7 +65,7 @@ export function TokenImportance({
             <span
               key={i}
               title={`Attention: ${t.score.toFixed(4)}`}
-              className="inline rounded px-[2px] py-[1px] text-[15px] transition-all duration-500"
+              className="inline hover:ring-2 hover:ring-offset-1 hover:ring-primary hover:rounded hover:z-50 cursor-pointer px-[2px] py-[1px] text-[15px] transition-all duration-500"
               style={{
                 backgroundColor: bg,
                 color: norm > 0.6 ? "white" : "inherit",
