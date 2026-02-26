@@ -4,7 +4,7 @@ import { FormData, PredictionResult } from "@/types/detector";
 import { InputPanel } from "@/components/detector/InputPanel";
 import { VerdictCard } from "@/components/detector/VerdictCard";
 import { ExplanationTabs } from "@/components/detector/ExplanationTabs";
-import { ShieldHalf, Sun, Moon } from "lucide-react";
+import { ShieldHalf, Sun, Moon, Sparkles } from "lucide-react";
 
 const FLASK_URL = "http://localhost:5000"; // ← change to your Flask server URL
 
@@ -159,8 +159,23 @@ const Index = () => {
                 <VerdictCard result={result} />
               </div>
 
+              {/* AI Explanation */}
+              {result.ai_explanation && (
+                <div>
+                  <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground font-display mb-4">
+                    AI Insight
+                  </h2>
+                  <div className="rounded-xl border border-primary/20 bg-primary/5 p-5 flex gap-3">
+                    <Sparkles className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+                    <p className="text-sm text-foreground leading-relaxed">
+                      {result.ai_explanation}
+                    </p>
+                  </div>
+                </div>
+              )}
+
               {/* Explanation tabs */}
-          {(result.top_influential_words?.length ||
+              {(result.top_influential_words?.length ||
                 result.lime_text_explanation?.length ||
                 result.meta_xai?.length ||
                 result.grad_token_importances?.length) && (
