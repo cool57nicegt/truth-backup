@@ -78,7 +78,7 @@ export function GradientSaliency({
               key={i}
               title={`Gradient: ${t.score.toFixed(4)}`}
               // Removed font-mono to match the natural text look in your photo
-              className="inline rounded px-[2px] py-[1px] text-[15px] transition-all duration-500"
+              className="inline roundedl px-[2px] py-[1px] text-[15px] transition-all duration-500"
               style={{
                 backgroundColor: bg,
                 // Contrast check: switch to white text if the highlight is very dark

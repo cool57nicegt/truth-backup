@@ -51,7 +51,10 @@ const Index = () => {
       if (data.error) throw new Error(data.error);
       setResult(data as PredictionResult);
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Could not reach the Flask server.";
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Could not reach the Flask server.";
       setError(message);
     } finally {
       setLoading(false);
@@ -93,7 +96,6 @@ const Index = () => {
 
       {/* ── Main layout ── */}
       <main className="max-w-6xl mx-auto px-6 py-8 grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-
         {/* ── Left: Input ── */}
         <section>
           <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground font-display mb-4">
@@ -165,9 +167,9 @@ const Index = () => {
                   <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground font-display mb-4">
                     AI Insight
                   </h2>
-                  <div className="rounded-xl border border-primary/20 bg-primary/5 p-5 flex gap-3">
+                  <div className="rounded-xl border border-primary/20 bg-primary/5 p-5 pr-[6%] flex gap-3">
                     <Sparkles className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-                    <p className="text-sm text-foreground leading-relaxed">
+                    <p className="text-sm text-foreground leading-relaxed text-justify">
                       {result.ai_explanation}
                     </p>
                   </div>

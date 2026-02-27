@@ -18,17 +18,29 @@ export function LimeView({ items, isFake, highlightedHtml }: LimeViewProps) {
     return () => clearTimeout(t);
   }, [items]);
 
-  const sorted = [...items].sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight));
+  const sorted = [...items].sort(
+    (a, b) => Math.abs(b.weight) - Math.abs(a.weight),
+  );
 
   return (
     <div className="flex flex-col gap-5">
       <p className="text-xs text-muted-foreground">
-        LIME perturbs the text and measures how each word changes the prediction.
-        <span className={isFake ? " text-fake font-medium" : " text-real font-medium"}>
-          {" "}Positive weights
+        LIME perturbs the text and measures how each word changes the
+        prediction.
+        <span
+          className={
+            isFake ? " text-fake font-medium" : " text-real font-medium"
+          }
+        >
+          {" "}
+          Positive weights
         </span>{" "}
         push toward <strong>{isFake ? "Fake" : "Real"}</strong>;
-        <span className="text-muted-foreground font-medium"> negative weights</span> push against.
+        <span className="text-muted-foreground font-medium">
+          {" "}
+          negative weights
+        </span>{" "}
+        push against.
       </p>
 
       {allNearZero ? (
@@ -81,7 +93,7 @@ export function LimeView({ items, isFake, highlightedHtml }: LimeViewProps) {
         </div>
       )}
 
-      {highlightedHtml && (
+      {/* {highlightedHtml && (
         <div className="mt-2 rounded-lg border border-border bg-muted p-4">
           <p className="text-xs uppercase tracking-widest text-muted-foreground font-display mb-3">
             Highlighted Text
@@ -91,7 +103,7 @@ export function LimeView({ items, isFake, highlightedHtml }: LimeViewProps) {
             dangerouslySetInnerHTML={{ __html: highlightedHtml }}
           />
         </div>
-      )}
+      )} */}
     </div>
   );
 }

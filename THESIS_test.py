@@ -21,6 +21,109 @@ import shap
 from langdetect import detect, DetectorFactory
 DetectorFactory.seed = 0  # make detection deterministic
 
+from google import genai
+from google.genai import types
+from os import getenv
+
+client = genai.Client(api_key=getenv("GEMINI_API_KEY"),
+    http_options=types.HttpOptions(api_version="v1"))
+
+class GeminiExplainer:
+    """Helper class to generate human-readable XAI summaries for the thesis."""
+    
+    @staticmethod
+    def generate_summary(data):
+        # Variables for the prompt
+        verdict = data['label']
+        confidence = f"{data['confidence']*100:.2f}%"
+        
+        # 1. Linguistic Cues (Multimodal Layer 1)
+        top_words = [f"{w['word']} (score: {w['score']:.2f})" for w in data.get('top_influential_words', [])[:3]]
+        
+        # 2. Token-level importance (attention-based)
+        tokens = data.get('tokens', [])
+        token_importances = data.get('token_importances', [])
+        if tokens and token_importances and len(tokens) == len(token_importances):
+            token_pairs = list(zip(tokens, token_importances))
+            top_tokens = sorted(token_pairs, key=lambda x: abs(x[1]), reverse=True)[:5]
+            token_importance_summary = [f"{t[0]} ({t[1]:.3f})" for t in top_tokens]
+        else:
+            token_importance_summary = []
+        
+        # 3. Gradient-based saliency
+        grad_importances = data.get('grad_token_importances', [])
+        if tokens and grad_importances and len(tokens) == len(grad_importances):
+            grad_pairs = list(zip(tokens, grad_importances))
+            top_grads = sorted(grad_pairs, key=lambda x: abs(x[1]), reverse=True)[:5]
+            grad_summary = [f"{t[0]} ({t[1]:.3f})" for t in top_grads]
+        else:
+            grad_summary = []
+        
+        # 4. LIME explanation (word-level weights)
+        lime_results = data.get('lime_text_explanation', [])
+        lime_summary = [f"{item['term']} ({item['weight']:.3f})" for item in lime_results[:5]] if lime_results else []
+        
+        # 5. Metadata Cues (Multimodal Layer 2)
+        meta_xai = data.get('meta_xai', [])
+        meta_flags_detailed = [
+            f"{m['feature']}: {m['weight']:.3f}" 
+            for m in sorted(meta_xai, key=lambda x: abs(x['weight']), reverse=True)
+            if abs(m['weight']) > 0.1
+        ]
+        meta_flags = meta_flags_detailed
+
+        prompt = f"""
+                ROLE:
+                You are a clear and responsible AI Fact-Checking Assistant.
+
+                GOAL:
+                Explain the result in a short, simple way for students and journalism professionals.
+
+                INPUT:
+                Verdict: {verdict}
+                Confidence: {confidence}
+                
+                Text Analysis (Multiple XAI Methods):
+                - Key Words: {', '.join(top_words) if top_words else 'None'}
+                - Token Importance (Attention): {', '.join(token_importance_summary) if token_importance_summary else 'None'}
+                - Gradient Saliency: {', '.join(grad_summary) if grad_summary else 'None'}
+                - LIME Explanation: {', '.join(lime_summary) if lime_summary else 'None'}
+                FOr LIME context: positive weights mean the word pushes towards the predicted label, negative means it pushes against it.
+                
+                Website Signals (SHAP weights): {'; '.join(meta_flags) if meta_flags else 'None'}
+                For SHAP context: negative weights mean the feature pushes towards "Credible", positive means it pushes towards "Not Credible".
+
+                INSTRUCTIONS:
+                Write a short explanation in exactly 3-4 sentences synthesizing these multiple XAI signals.
+
+                GUIDELINES:
+                - Use plain English.
+                - Be neutral and factual.
+                - Do NOT exaggerate.
+                - Avoid technical terms (no AI jargon, SHAP, attention, etc.).
+                - Highlight agreement between multiple models when signals align.
+                - Note conflicts when methods disagree.
+                - Keep it under 100 words.
+                - Make it sound calm and professional.
+
+                STRUCTURE:
+                1. Briefly explain how the wording (combining text analysis methods) influenced the result.
+                2. Briefly explain how the website or technical signals influenced it (if any).
+                3. State the final verdict and confidence naturally.
+
+                TONE:
+                Clear, responsible, and objective — like a newsroom explainer.
+                """
+
+        try:
+            response = client.models.generate_content(
+                model="gemini-2.5-flash",
+                contents=prompt
+            )
+            return response.text.strip()
+        except Exception as e:
+            return f"Explanation unavailable: {str(e)}"
+
 # Stop words for filtering LIME explanations
 STOP_WORDS = set([
     'a', 'an', 'the', 'and', 'or', 'but', 'if', 'while', 'at', 'by', 'for', 'with', 'about', 'against', 'between', 'into', 'through', 'during', 'before', 'after', 'above', 'below', 'to', 'from', 'up', 'down', 'in', 'out', 'on', 'off', 'over', 'under', 'again', 'further', 'then', 'once', 'here', 'there', 'when', 'where', 'why', 'how', 'all', 'any', 'both', 'each', 'few', 'more', 'most', 'other', 'some', 'such', 'no', 'nor', 'not', 'only', 'own', 'same', 'so', 'than', 'too', 'very', 's', 't', 'can', 'will', 'just', 'don', 'should', 'now'
@@ -701,7 +804,8 @@ def predict():
             print(f"DEBUG: gradient-based saliency error: {e}")
             grad_token_importances = None
 
-    return jsonify({
+
+    response_data = {
         "label": label,
         "confidence": round(confidence, 4),
         "raw_text_prob": text_probs.tolist() if text_available else None,
@@ -745,7 +849,11 @@ def predict():
         "fake_probability": fake_prob,
         "prediction_state": prediction_state,
         "language_caution": language_caution,
-    })
+    }
+    
+    response_data["ai_explanation"] = GeminiExplainer.generate_summary(response_data)
+
+    return jsonify(response_data)
 
 
 
