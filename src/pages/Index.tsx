@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTheme } from "next-themes";
 import { FormData, PredictionResult } from "@/types/detector";
 import { InputPanel } from "@/components/detector/InputPanel";
 import { VerdictCard } from "@/components/detector/VerdictCard";
 import { ExplanationTabs } from "@/components/detector/ExplanationTabs";
-import { ShieldHalf, Sun, Moon, Sparkles } from "lucide-react";
+import { GuideModal } from "@/components/detector/GuideModal";
+import { ShieldHalf, Sun, Moon, Sparkles, BookOpen } from "lucide-react";
 
 const FLASK_URL = "http://localhost:5000"; // ← change to your Flask server URL
 
@@ -22,7 +23,17 @@ const Index = () => {
   const [result, setResult] = useState<PredictionResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [guideOpen, setGuideOpen] = useState(false);
   const { theme, setTheme } = useTheme();
+
+  // Show guide on first visit
+  useEffect(() => {
+    const seen = localStorage.getItem("guide_seen");
+    if (!seen) {
+      setGuideOpen(true);
+      localStorage.setItem("guide_seen", "1");
+    }
+  }, []);
 
   // ─── Uncomment one of the two analyze functions below ───
 
@@ -79,6 +90,15 @@ const Index = () => {
               XLM-R + XGBoost · LIME & SHAP Explainability
             </p>
           </div>
+          {/* Guide button */}
+          <button
+            onClick={() => setGuideOpen(true)}
+            className="w-9 h-9 rounded-lg flex items-center justify-center border border-border bg-card hover:bg-muted transition-colors"
+            aria-label="Open guide"
+            title="Open Guide"
+          >
+            <BookOpen className="w-4 h-4 text-muted-foreground" />
+          </button>
           {/* Theme toggle */}
           <button
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
@@ -197,6 +217,9 @@ const Index = () => {
       <footer className="border-t border-border mt-12 py-6 text-center text-xs text-muted-foreground">
         Thesis Prototype · Fake News Detection System · For academic use only
       </footer>
+
+      {/* Guide modal */}
+      <GuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
     </div>
   );
 };
