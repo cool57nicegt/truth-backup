@@ -66,12 +66,12 @@ export function ExplanationTabs({ result }: ExplanationTabsProps) {
   const tabs: { id: Tab; label: string; available: boolean }[] = [
     {
       id: "textxai",
-      label: "Text Analysis",
+      label: "Model-Specific",
       available: hasGrad || hasAttn || hasWords,
     },
     {
       id: "modelxai",
-      label: "Model Explanations",
+      label: "Model-Agnostic",
       available: hasLime || hasShap,
     },
   ];

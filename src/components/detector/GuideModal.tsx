@@ -26,7 +26,7 @@ const GUIDE_STEPS: GuideStep[] = [
   {
     title: "Step 3: Viewing the Verdict & AI Insight",
     description:
-      "Once complete, a Verdict card shows whether the article is classified as \"Credible\" (green) or \"Not Credible\" (red), along with confidence scores from both the text and metadata models. Below the verdict, an AI Insight powered by Gemini provides a brief, plain-language summary explaining how the model likely reached its conclusion.",
+      'Once complete, a Verdict card shows whether the article is classified as "Credible" (green) or "Not Credible" (red), along with confidence scores from both the text and metadata models. Below the verdict, an AI Insight powered by Gemini provides a brief, plain-language summary explaining how the model likely reached its conclusion.',
   },
   {
     title: "Understanding Model-Specific XAI Methods",
@@ -63,12 +63,12 @@ export const GuideModal = ({ open, onClose }: GuideModalProps) => {
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
         onClick={handleClose}
       />
 
       {/* Card */}
-      <div className="relative z-10 w-full max-w-2xl mx-4 rounded-2xl border border-border bg-card shadow-2xl overflow-hidden">
+      <div className="relative z-10 w-full max-w-2xl max-h-2xl mx-4 rounded-2xl border border-border bg-card shadow-2xl overflow-hidden">
         {/* Close button */}
         <button
           onClick={handleClose}
@@ -82,7 +82,9 @@ export const GuideModal = ({ open, onClose }: GuideModalProps) => {
         <div className="w-full h-48 bg-muted/50 border-b border-border flex items-center justify-center">
           <div className="flex flex-col items-center gap-2 text-muted-foreground/40">
             <ImageIcon className="w-10 h-10" />
-            <span className="text-xs font-medium">Guide Image — Step {step + 1}</span>
+            <span className="text-xs font-medium">
+              Guide Image — Step {step + 1}
+            </span>
           </div>
         </div>
 
@@ -97,8 +99,8 @@ export const GuideModal = ({ open, onClose }: GuideModalProps) => {
                   i === step
                     ? "w-6 bg-primary"
                     : i < step
-                    ? "w-3 bg-primary/40"
-                    : "w-3 bg-muted"
+                      ? "w-3 bg-primary/40"
+                      : "w-3 bg-muted"
                 }`}
               />
             ))}
@@ -108,7 +110,7 @@ export const GuideModal = ({ open, onClose }: GuideModalProps) => {
             {current.title}
           </h3>
 
-          <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line mb-6">
+          <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line mb-6 overflow-auto max-h-[200px]">
             {current.description}
           </p>
         </div>
@@ -135,7 +137,11 @@ export const GuideModal = ({ open, onClose }: GuideModalProps) => {
               Got it
             </Button>
           ) : (
-            <Button size="sm" onClick={() => setStep((s) => s + 1)} className="gap-1">
+            <Button
+              size="sm"
+              onClick={() => setStep((s) => s + 1)}
+              className="gap-1"
+            >
               Next
               <ChevronRight className="w-4 h-4" />
             </Button>

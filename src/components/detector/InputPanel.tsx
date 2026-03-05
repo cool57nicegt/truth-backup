@@ -54,7 +54,7 @@ export function InputPanel({
       <div className="flex flex-col gap-2">
         <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground font-display">
           {/* <Newspaper className="w-4 h-4 text-primary" /> */}
-          News Content
+          ARTICLE Text
         </label>
         <input
           type="text"

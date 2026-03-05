@@ -90,13 +90,18 @@ class GeminiExplainer:
                 - LIME Explanation: {', '.join(lime_summary) if lime_summary else 'None'}
                 FOr LIME context: positive weights mean the word pushes towards the predicted label, negative means it pushes against it.
                 
+                Metadata Analysis
                 Website Signals (SHAP weights): {'; '.join(meta_flags) if meta_flags else 'None'}
                 For SHAP context: negative weights mean the feature pushes towards "Credible", positive means it pushes towards "Not Credible".
+                
+                NOTE: It is possible that either Text Analysis or Metadata Analysis is missing if the input data was not provided. In that case, just explain based on the available signals and not mention the missing part.
 
                 INSTRUCTIONS:
                 Write a short explanation in exactly 3-4 sentences synthesizing these multiple XAI signals.
 
                 GUIDELINES:
+                - CRITICAL THINKING: Look for patterns across the different methods. Do they agree on certain words or features? Highlight those agreements as stronger signals. If they conflict, note the uncertainty.
+                - Use terminology that both non-technical users and journalism professionals would understand.
                 - Use plain English.
                 - Be neutral and factual.
                 - Do NOT exaggerate.
@@ -105,10 +110,11 @@ class GeminiExplainer:
                 - Note conflicts when methods disagree.
                 - Keep it under 100 words.
                 - Make it sound calm and professional.
+                - When making the verdict, ensure the label is capitalized (first letter only) and confidence is included as a percentage.
 
                 STRUCTURE:
-                1. Briefly explain how the wording (combining text analysis methods) influenced the result.
-                2. Briefly explain how the website or technical signals influenced it (if any).
+                1. Briefly explain how the wording (combining text analysis methods) influenced the result. (Note: If no text was provided, skip this part and go straight to metadata or verdict.)
+                2. Briefly explain how the website or technical signals influenced it (if any). (Note: If no metadata was provided, skip this part.)
                 3. State the final verdict and confidence naturally.
 
                 TONE:
