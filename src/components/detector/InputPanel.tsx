@@ -123,7 +123,7 @@ export function InputPanel({
             </div>
 
             {/* Brand */}
-            <div className="sm:col-span-2 flex flex-col gap-1.5">
+            {/* <div className="sm:col-span-2 flex flex-col gap-1.5">
               <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <Tag className="w-3.5 h-3.5" /> News Brand / Source
               </label>
@@ -134,13 +134,13 @@ export function InputPanel({
                 placeholder="e.g., Manila Times"
                 className="w-full rounded-md bg-input border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
               />
-            </div>
+            </div> */}
           </div>
         </div>
       </div>
 
       {/* Actions */}
-      <div className="flex gap-3">
+      <div className="flex md:flex-row flex-col gap-3">
         <button
           onClick={onSubmit}
           disabled={
@@ -166,7 +166,7 @@ export function InputPanel({
             className="flex items-center gap-1.5 rounded-lg border border-border bg-muted text-muted-foreground hover:text-foreground hover:border-primary/50 font-medium py-3 px-4 text-sm transition-all focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-40"
           >
             <Sparkles className="w-4 h-4" />
-            Sample
+            <span className="hidden md:inline">Sample</span>
             <ChevronDown className="w-3.5 h-3.5" />
           </button>
           {showDropdown && (

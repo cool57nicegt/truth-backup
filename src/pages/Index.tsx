@@ -82,7 +82,7 @@ const Index = () => {
       <header className="border-b border-border bg-card/60 backdrop-blur-sm sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center gap-3">
           <ShieldHalf className="w-6 h-6 text-primary" />
-          <div className="flex-1">
+          <div className="flex-1 hidden md:block">
             <h1 className="text-lg font-bold font-display leading-none">
               Fake News Detection
             </h1>
