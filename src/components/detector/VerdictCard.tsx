@@ -192,6 +192,52 @@ function ConfidenceMeter({
   );
 }
 
+// Smooth collapsible section
+function CollapsibleSection({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState(0);
+
+  useEffect(() => {
+    if (contentRef.current) {
+      setHeight(contentRef.current.scrollHeight);
+    }
+  }, [open, children]);
+
+  return (
+    <div>
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="flex items-center gap-2 w-full group cursor-pointer"
+      >
+        <p className="text-xs uppercase tracking-widest text-muted-foreground font-display">
+          {title}
+        </p>
+        <ChevronDown
+          className={`w-4 h-4 text-muted-foreground transition-transform duration-300 ${
+            open ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+      <div
+        style={{
+          maxHeight: open ? height : 0,
+          opacity: open ? 1 : 0,
+        }}
+        className="overflow-hidden transition-all duration-300 ease-in-out"
+      >
+        <div ref={contentRef}>{children}</div>
+      </div>
+    </div>
+  );
+}
+
 export function VerdictCard({ result }: VerdictCardProps) {
   const isFake =
     result.is_fake ||
