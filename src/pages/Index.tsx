@@ -18,7 +18,7 @@ const EMPTY_FORM: FormData = {
   brand: "",
 };
 
-function ExplainabilityCollapsible({ result }: { result: PredictionResult }) {
+function ExplainabilityCollapsible({ result, onInfoClick }: { result: PredictionResult; onInfoClick: () => void }) {
   const [open, setOpen] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState(0);
