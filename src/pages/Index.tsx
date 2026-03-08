@@ -203,6 +203,7 @@ const Index = () => {
             <InputPanel
               form={form}
               onChange={handleChange}
+              onClear={() => setForm(EMPTY_FORM)}
               onSubmit={analyze}
               loading={loading}
             />

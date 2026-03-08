@@ -9,11 +9,13 @@ import {
   Sparkles,
   Heading,
   ChevronDown,
+  X,
 } from "lucide-react";
 
 interface InputPanelProps {
   form: FormData;
   onChange: (field: keyof FormData, value: string) => void;
+  onClear: () => void;
   onSubmit: () => void;
   loading: boolean;
 }
@@ -21,6 +23,7 @@ interface InputPanelProps {
 export function InputPanel({
   form,
   onChange,
+  onClear,
   onSubmit,
   loading,
 }: InputPanelProps) {
@@ -157,6 +160,14 @@ export function InputPanel({
           ) : (
             "Analyze Article"
           )}
+        </button>
+        <button
+          onClick={onClear}
+          disabled={loading || (!form.headline && !form.content && !form.url && !form.author && !form.publication_date)}
+          className="flex items-center gap-1.5 rounded-lg border border-border bg-muted text-muted-foreground hover:text-destructive hover:border-destructive/50 font-medium py-3 px-4 text-sm transition-all focus:outline-none focus:ring-2 focus:ring-destructive/50 disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          <X className="w-4 h-4" />
+          <span className="hidden md:inline">Clear</span>
         </button>
 
         <div className="relative" ref={dropdownRef}>
