@@ -1,11 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useTheme } from "next-themes";
 import { FormData, PredictionResult } from "@/types/detector";
 import { InputPanel } from "@/components/detector/InputPanel";
 import { VerdictCard } from "@/components/detector/VerdictCard";
 import { ExplanationTabs } from "@/components/detector/ExplanationTabs";
 import { GuideModal } from "@/components/detector/GuideModal";
-import { ShieldHalf, Sun, Moon, Sparkles, BookOpen } from "lucide-react";
+import { ShieldHalf, Sun, Moon, Sparkles, BookOpen, ChevronDown } from "lucide-react";
 
 const FLASK_URL = "http://localhost:5000"; // ← change to your Flask server URL
 
@@ -17,6 +17,47 @@ const EMPTY_FORM: FormData = {
   author: "",
   brand: "",
 };
+
+function ExplainabilityCollapsible({ result }: { result: PredictionResult }) {
+  const [open, setOpen] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState(0);
+
+  useEffect(() => {
+    if (contentRef.current) {
+      setHeight(contentRef.current.scrollHeight);
+    }
+  }, [open]);
+
+  return (
+    <div>
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="flex items-center gap-2 w-full cursor-pointer"
+      >
+        <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground font-display">
+          Explainability
+        </h2>
+        <ChevronDown
+          className={`w-4 h-4 text-muted-foreground transition-transform duration-300 ${
+            open ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+      <div
+        style={{
+          maxHeight: open ? height : 0,
+          opacity: open ? 1 : 0,
+        }}
+        className="overflow-hidden transition-all duration-300 ease-in-out"
+      >
+        <div ref={contentRef} className="pt-4">
+          <ExplanationTabs result={result} />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 const Index = () => {
   const [form, setForm] = useState<FormData>(EMPTY_FORM);
@@ -196,17 +237,12 @@ const Index = () => {
                 </div>
               )}
 
-              {/* Explanation tabs */}
+              {/* Explanation tabs — Collapsible */}
               {(result.top_influential_words?.length ||
                 result.lime_text_explanation?.length ||
                 result.meta_xai?.length ||
                 result.grad_token_importances?.length) && (
-                <div>
-                  <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground font-display mb-4">
-                    Explainability
-                  </h2>
-                  <ExplanationTabs result={result} />
-                </div>
+                <ExplainabilityCollapsible result={result} />
               )}
             </>
           )}

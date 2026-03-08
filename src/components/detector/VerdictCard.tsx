@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PredictionResult } from "@/types/detector";
 import {
   ShieldCheck,
@@ -8,6 +8,7 @@ import {
   Layers,
   Brain,
   Database,
+  ChevronDown,
 } from "lucide-react";
 
 interface VerdictCardProps {
@@ -191,6 +192,52 @@ function ConfidenceMeter({
   );
 }
 
+// Smooth collapsible section
+function CollapsibleSection({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState(0);
+
+  useEffect(() => {
+    if (contentRef.current) {
+      setHeight(contentRef.current.scrollHeight);
+    }
+  }, [open, children]);
+
+  return (
+    <div>
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="flex items-center gap-2 w-full group cursor-pointer"
+      >
+        <p className="text-xs uppercase tracking-widest text-muted-foreground font-display">
+          {title}
+        </p>
+        <ChevronDown
+          className={`w-4 h-4 text-muted-foreground transition-transform duration-300 ${
+            open ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+      <div
+        style={{
+          maxHeight: open ? height : 0,
+          opacity: open ? 1 : 0,
+        }}
+        className="overflow-hidden transition-all duration-300 ease-in-out"
+      >
+        <div ref={contentRef}>{children}</div>
+      </div>
+    </div>
+  );
+}
+
 export function VerdictCard({ result }: VerdictCardProps) {
   const isFake =
     result.is_fake ||
@@ -254,31 +301,30 @@ export function VerdictCard({ result }: VerdictCardProps) {
         />
       </div>
 
-      {/* Confidence Breakdown */}
+      {/* Confidence Breakdown — Collapsible */}
       {showBreakdown && (
-        <div className="space-y-3">
-          <p className="text-xs uppercase tracking-widest text-muted-foreground font-display">
-            Confidence Breakdown
-          </p>
-          {result.text_used && textReal !== null && textFake !== null && (
-            <ConfidenceMeter
-              realPct={textReal}
-              fakePct={textFake}
-              label="XLM-R (Text)"
-              icon={<Brain className="w-4 h-4 text-primary" />}
-              delay={100}
-            />
-          )}
-          {result.metadata_used && metaReal !== null && metaFake !== null && (
-            <ConfidenceMeter
-              realPct={metaReal}
-              fakePct={metaFake}
-              label="XGBoost (Metadata)"
-              icon={<Database className="w-4 h-4 text-primary" />}
-              delay={300}
-            />
-          )}
-        </div>
+        <CollapsibleSection title="Confidence Breakdown">
+          <div className="space-y-3 pt-2">
+            {result.text_used && textReal !== null && textFake !== null && (
+              <ConfidenceMeter
+                realPct={textReal}
+                fakePct={textFake}
+                label="XLM-R (Text)"
+                icon={<Brain className="w-4 h-4 text-primary" />}
+                delay={100}
+              />
+            )}
+            {result.metadata_used && metaReal !== null && metaFake !== null && (
+              <ConfidenceMeter
+                realPct={metaReal}
+                fakePct={metaFake}
+                label="XGBoost (Metadata)"
+                icon={<Database className="w-4 h-4 text-primary" />}
+                delay={300}
+              />
+            )}
+          </div>
+        </CollapsibleSection>
       )}
 
       {/* Models used */}
