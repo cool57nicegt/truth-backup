@@ -267,7 +267,7 @@ const Index = () => {
                 result.lime_text_explanation?.length ||
                 result.meta_xai?.length ||
                 result.grad_token_importances?.length) && (
-                <ExplainabilityCollapsible result={result} />
+                <ExplainabilityCollapsible result={result} onInfoClick={() => openGuideAt(4)} />
               )}
             </>
           )}
