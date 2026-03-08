@@ -128,7 +128,9 @@ class GeminiExplainer:
             )
             return response.text.strip()
         except Exception as e:
-            return f"Explanation unavailable: {str(e)}"
+            # return f"Explanation unavailable: {str(e)}"
+            print({str(e)})
+            return f"A summarized explanation is not available at the moment. Please try again later."
 
 # Stop words for filtering LIME explanations
 STOP_WORDS = set([
@@ -205,6 +207,8 @@ def home():
 
 
 def predict():
+    DEFAULT_TEMPERATURE = 3.5  # Higher temperature to soften probabilities for better XAI signal extraction 
+    
     data = request.get_json()
     headline = data.get("headline", "").strip()
     content = data.get("content", "").strip()
@@ -264,7 +268,8 @@ def predict():
         # Original model outputs (we will also request attentions when needed)
         with torch.no_grad():
             text_outputs = text_model(**model_inputs)
-            text_probs = torch.softmax(text_outputs.logits, dim=1)[0]
+            text_probs = torch.softmax(text_outputs.logits / DEFAULT_TEMPERATURE, dim=1)[0]
+            print(f"DEBUG: text_probs = {text_probs}")
     else:
         text_probs = None
 
