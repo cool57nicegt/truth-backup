@@ -31,19 +31,24 @@ function ExplainabilityCollapsible({ result, onInfoClick }: { result: Prediction
 
   return (
     <div>
-      <button
-        onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 w-full cursor-pointer"
-      >
-        <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground font-display">
-          Explainability
-        </h2>
-        <ChevronDown
-          className={`w-4 h-4 text-muted-foreground transition-transform duration-300 ${
-            open ? "rotate-180" : ""
-          }`}
-        />
-      </button>
+      <div className="flex items-center gap-2">
+        <button
+          onClick={() => setOpen((v) => !v)}
+          className="flex items-center gap-2 cursor-pointer"
+        >
+          <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground font-display">
+            Explainability
+          </h2>
+          <ChevronDown
+            className={`w-4 h-4 text-muted-foreground transition-transform duration-300 ${
+              open ? "rotate-180" : ""
+            }`}
+          />
+        </button>
+        <button onClick={onInfoClick} className="text-muted-foreground/50 hover:text-primary transition-colors" aria-label="Info about explainability">
+          <Info className="w-3.5 h-3.5" />
+        </button>
+      </div>
       <div
         style={{
           maxHeight: open ? height : 0,
