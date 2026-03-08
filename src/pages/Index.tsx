@@ -65,6 +65,11 @@ const Index = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [guideStep, setGuideStep] = useState(0);
+  const openGuideAt = (step: number) => {
+    setGuideStep(step);
+    setGuideOpen(true);
+  };
   const { theme, setTheme } = useTheme();
 
   // Show guide on first visit
