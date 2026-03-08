@@ -23,6 +23,7 @@ interface InputPanelProps {
 export function InputPanel({
   form,
   onChange,
+  onClear,
   onSubmit,
   loading,
 }: InputPanelProps) {
