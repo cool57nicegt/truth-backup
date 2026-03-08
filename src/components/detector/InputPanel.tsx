@@ -9,6 +9,7 @@ import {
   Sparkles,
   Heading,
   ChevronDown,
+  X,
 } from "lucide-react";
 
 interface InputPanelProps {
