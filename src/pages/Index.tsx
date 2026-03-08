@@ -138,7 +138,7 @@ const Index = () => {
           </div>
           {/* Guide button */}
           <button
-            onClick={() => setGuideOpen(true)}
+            onClick={() => openGuideAt(0)}
             className="w-9 h-9 rounded-lg flex items-center justify-center border border-border bg-card hover:bg-muted transition-colors"
             aria-label="Open guide"
             title="Open Guide"
