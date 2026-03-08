@@ -226,9 +226,14 @@ const Index = () => {
           {result && !loading && (
             <>
               <div>
-                <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground font-display mb-4">
-                  Verdict
-                </h2>
+                <div className="flex items-center gap-2 mb-4">
+                  <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground font-display">
+                    Verdict
+                  </h2>
+                  <button onClick={() => openGuideAt(3)} className="text-muted-foreground/50 hover:text-primary transition-colors" aria-label="Info about verdict">
+                    <Info className="w-3.5 h-3.5" />
+                  </button>
+                </div>
                 <VerdictCard result={result} />
               </div>
 
