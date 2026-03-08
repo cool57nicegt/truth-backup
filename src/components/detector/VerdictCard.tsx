@@ -255,31 +255,30 @@ export function VerdictCard({ result }: VerdictCardProps) {
         />
       </div>
 
-      {/* Confidence Breakdown */}
+      {/* Confidence Breakdown — Collapsible */}
       {showBreakdown && (
-        <div className="space-y-3">
-          <p className="text-xs uppercase tracking-widest text-muted-foreground font-display">
-            Confidence Breakdown
-          </p>
-          {result.text_used && textReal !== null && textFake !== null && (
-            <ConfidenceMeter
-              realPct={textReal}
-              fakePct={textFake}
-              label="XLM-R (Text)"
-              icon={<Brain className="w-4 h-4 text-primary" />}
-              delay={100}
-            />
-          )}
-          {result.metadata_used && metaReal !== null && metaFake !== null && (
-            <ConfidenceMeter
-              realPct={metaReal}
-              fakePct={metaFake}
-              label="XGBoost (Metadata)"
-              icon={<Database className="w-4 h-4 text-primary" />}
-              delay={300}
-            />
-          )}
-        </div>
+        <CollapsibleSection title="Confidence Breakdown">
+          <div className="space-y-3 pt-2">
+            {result.text_used && textReal !== null && textFake !== null && (
+              <ConfidenceMeter
+                realPct={textReal}
+                fakePct={textFake}
+                label="XLM-R (Text)"
+                icon={<Brain className="w-4 h-4 text-primary" />}
+                delay={100}
+              />
+            )}
+            {result.metadata_used && metaReal !== null && metaFake !== null && (
+              <ConfidenceMeter
+                realPct={metaReal}
+                fakePct={metaFake}
+                label="XGBoost (Metadata)"
+                icon={<Database className="w-4 h-4 text-primary" />}
+                delay={300}
+              />
+            )}
+          </div>
+        </CollapsibleSection>
       )}
 
       {/* Models used */}
