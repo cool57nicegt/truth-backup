@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PredictionResult } from "@/types/detector";
 import {
   ShieldCheck,
@@ -8,6 +8,7 @@ import {
   Layers,
   Brain,
   Database,
+  ChevronDown,
 } from "lucide-react";
 
 interface VerdictCardProps {
