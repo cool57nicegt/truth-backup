@@ -164,9 +164,14 @@ const Index = () => {
       <main className="max-w-6xl mx-auto px-6 py-8 grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
         {/* ── Left: Input ── */}
         <section>
-          <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground font-display mb-4">
-            Article Input
-          </h2>
+          <div className="flex items-center gap-2 mb-4">
+            <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground font-display">
+              Article Input
+            </h2>
+            <button onClick={() => openGuideAt(1)} className="text-muted-foreground/50 hover:text-primary transition-colors" aria-label="Info about inputs">
+              <Info className="w-3.5 h-3.5" />
+            </button>
+          </div>
           <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
             <InputPanel
               form={form}
