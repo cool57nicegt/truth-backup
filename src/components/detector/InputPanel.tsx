@@ -170,6 +170,7 @@ export function InputPanel({
           <span className="hidden md:inline">Clear</span>
         </button>
 
+        <div className="relative" ref={dropdownRef}>
           <button
             onClick={() => setShowDropdown((v) => !v)}
             disabled={loading}
