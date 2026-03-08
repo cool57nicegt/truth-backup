@@ -15,6 +15,7 @@ import {
 interface InputPanelProps {
   form: FormData;
   onChange: (field: keyof FormData, value: string) => void;
+  onClear: () => void;
   onSubmit: () => void;
   loading: boolean;
 }
