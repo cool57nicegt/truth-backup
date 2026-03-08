@@ -5,7 +5,7 @@ import { InputPanel } from "@/components/detector/InputPanel";
 import { VerdictCard } from "@/components/detector/VerdictCard";
 import { ExplanationTabs } from "@/components/detector/ExplanationTabs";
 import { GuideModal } from "@/components/detector/GuideModal";
-import { ShieldHalf, Sun, Moon, Sparkles, BookOpen, ChevronDown } from "lucide-react";
+import { ShieldHalf, Sun, Moon, Sparkles, BookOpen, ChevronDown, Info } from "lucide-react";
 
 const FLASK_URL = "http://localhost:5000"; // ← change to your Flask server URL
 
@@ -18,7 +18,7 @@ const EMPTY_FORM: FormData = {
   brand: "",
 };
 
-function ExplainabilityCollapsible({ result }: { result: PredictionResult }) {
+function ExplainabilityCollapsible({ result, onInfoClick }: { result: PredictionResult; onInfoClick: () => void }) {
   const [open, setOpen] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState(0);
@@ -31,19 +31,24 @@ function ExplainabilityCollapsible({ result }: { result: PredictionResult }) {
 
   return (
     <div>
-      <button
-        onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 w-full cursor-pointer"
-      >
-        <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground font-display">
-          Explainability
-        </h2>
-        <ChevronDown
-          className={`w-4 h-4 text-muted-foreground transition-transform duration-300 ${
-            open ? "rotate-180" : ""
-          }`}
-        />
-      </button>
+      <div className="flex items-center gap-2">
+        <button
+          onClick={() => setOpen((v) => !v)}
+          className="flex items-center gap-2 cursor-pointer"
+        >
+          <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground font-display">
+            Explainability
+          </h2>
+          <ChevronDown
+            className={`w-4 h-4 text-muted-foreground transition-transform duration-300 ${
+              open ? "rotate-180" : ""
+            }`}
+          />
+        </button>
+        <button onClick={onInfoClick} className="text-muted-foreground/50 hover:text-primary transition-colors" aria-label="Info about explainability">
+          <Info className="w-3.5 h-3.5" />
+        </button>
+      </div>
       <div
         style={{
           maxHeight: open ? height : 0,
@@ -65,6 +70,11 @@ const Index = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [guideStep, setGuideStep] = useState(0);
+  const openGuideAt = (step: number) => {
+    setGuideStep(step);
+    setGuideOpen(true);
+  };
   const { theme, setTheme } = useTheme();
 
   // Show guide on first visit
@@ -133,7 +143,7 @@ const Index = () => {
           </div>
           {/* Guide button */}
           <button
-            onClick={() => setGuideOpen(true)}
+            onClick={() => openGuideAt(0)}
             className="w-9 h-9 rounded-lg flex items-center justify-center border border-border bg-card hover:bg-muted transition-colors"
             aria-label="Open guide"
             title="Open Guide"
@@ -159,9 +169,14 @@ const Index = () => {
       <main className="max-w-6xl mx-auto px-6 py-8 grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
         {/* ── Left: Input ── */}
         <section>
-          <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground font-display mb-4">
-            Article Input
-          </h2>
+          <div className="flex items-center gap-2 mb-4">
+            <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground font-display">
+              Article Input
+            </h2>
+            <button onClick={() => openGuideAt(1)} className="text-muted-foreground/50 hover:text-primary transition-colors" aria-label="Info about inputs">
+              <Info className="w-3.5 h-3.5" />
+            </button>
+          </div>
           <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
             <InputPanel
               form={form}
@@ -216,18 +231,28 @@ const Index = () => {
           {result && !loading && (
             <>
               <div>
-                <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground font-display mb-4">
-                  Verdict
-                </h2>
+                <div className="flex items-center gap-2 mb-4">
+                  <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground font-display">
+                    Verdict
+                  </h2>
+                  <button onClick={() => openGuideAt(3)} className="text-muted-foreground/50 hover:text-primary transition-colors" aria-label="Info about verdict">
+                    <Info className="w-3.5 h-3.5" />
+                  </button>
+                </div>
                 <VerdictCard result={result} />
               </div>
 
               {/* AI Explanation */}
               {result.ai_explanation && (
                 <div>
-                  <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground font-display mb-4">
+                <div className="flex items-center gap-2 mb-4">
+                  <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground font-display">
                     AI Insight
                   </h2>
+                  <button onClick={() => openGuideAt(3)} className="text-muted-foreground/50 hover:text-primary transition-colors" aria-label="Info about AI insight">
+                    <Info className="w-3.5 h-3.5" />
+                  </button>
+                </div>
                   <div className="rounded-xl border border-primary/20 bg-primary/5 p-5 pr-[6%] flex gap-3">
                     <Sparkles className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                     <p className="text-sm text-foreground leading-relaxed text-justify">
@@ -242,7 +267,7 @@ const Index = () => {
                 result.lime_text_explanation?.length ||
                 result.meta_xai?.length ||
                 result.grad_token_importances?.length) && (
-                <ExplainabilityCollapsible result={result} />
+                <ExplainabilityCollapsible result={result} onInfoClick={() => openGuideAt(4)} />
               )}
             </>
           )}
@@ -255,7 +280,7 @@ const Index = () => {
       </footer>
 
       {/* Guide modal */}
-      <GuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
+      <GuideModal open={guideOpen} onClose={() => setGuideOpen(false)} initialStep={guideStep} />
     </div>
   );
 };

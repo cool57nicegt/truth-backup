@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { X, ChevronLeft, ChevronRight, ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -43,10 +43,16 @@ const GUIDE_STEPS: GuideStep[] = [
 interface GuideModalProps {
   open: boolean;
   onClose: () => void;
+  initialStep?: number;
 }
 
-export const GuideModal = ({ open, onClose }: GuideModalProps) => {
-  const [step, setStep] = useState(0);
+export const GuideModal = ({ open, onClose, initialStep = 0 }: GuideModalProps) => {
+  const [step, setStep] = useState(initialStep);
+
+  // Sync when initialStep changes (e.g. clicking different info buttons)
+  useEffect(() => {
+    if (open) setStep(initialStep);
+  }, [open, initialStep]);
 
   if (!open) return null;
 
