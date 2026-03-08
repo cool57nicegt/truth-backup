@@ -280,7 +280,7 @@ const Index = () => {
       </footer>
 
       {/* Guide modal */}
-      <GuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
+      <GuideModal open={guideOpen} onClose={() => setGuideOpen(false)} initialStep={guideStep} />
     </div>
   );
 };
