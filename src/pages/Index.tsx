@@ -1,11 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useTheme } from "next-themes";
 import { FormData, PredictionResult } from "@/types/detector";
 import { InputPanel } from "@/components/detector/InputPanel";
 import { VerdictCard } from "@/components/detector/VerdictCard";
 import { ExplanationTabs } from "@/components/detector/ExplanationTabs";
 import { GuideModal } from "@/components/detector/GuideModal";
-import { ShieldHalf, Sun, Moon, Sparkles, BookOpen } from "lucide-react";
+import { ShieldHalf, Sun, Moon, Sparkles, BookOpen, ChevronDown } from "lucide-react";
 
 const FLASK_URL = "http://localhost:5000"; // ← change to your Flask server URL
 
