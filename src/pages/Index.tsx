@@ -53,15 +53,20 @@ function ExplainabilityCollapsible({
       <div className="flex items-center gap-2">
         <button
           onClick={() => setOpen((v) => !v)}
-          className="group relative flex items-center gap-3 px-5 py-2.5 rounded-full cursor-pointer transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+          className="flex-1 justify-center group relative flex items-center gap-3 px-5 py-2.5 rounded-full cursor-pointer transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
         >
           {/* Animated gradient border */}
           <span className="absolute inset-0 rounded-full p-[2px] overflow-hidden">
             <span
-              className="absolute inset-[-50%] animate-spin-slow"
+              className="absolute inset-[-50%] animate-spin-slow transition-opacity duration-300"
               style={{
-                background: "conic-gradient(from 0deg, hsl(var(--primary)), hsl(var(--accent)), hsl(210 80% 60%), hsl(260 70% 60%), hsl(var(--primary)))",
-                animationDuration: "3s",
+                background:
+                  "conic-gradient(from 50deg, hsl(var(--primary)), hsl(var(--accent)), hsl(210 80% 60%), hsl(260 70% 60%), hsl(var(--primary)))",
+                animationDuration: "8s",
+                animationDelay: "3.5s",
+                animationTimingFunction: "linear",
+                animationPlayState: open ? "paused" : "running",
+                opacity: open ? 0 : 1,
               }}
             />
           </span>
@@ -71,11 +76,11 @@ function ExplainabilityCollapsible({
           <span className="relative text-sm font-semibold tracking-wide text-foreground">
             {open ? "Viewing model reasoning" : "See why it was flagged"}
           </span>
-          <ChevronDown
+          {/* <ChevronDown
             className={`relative w-4 h-4 text-muted-foreground transition-transform duration-300 ${
               open ? "rotate-180" : ""
             }`}
-          />
+          /> */}
         </button>
         <button
           onClick={onInfoClick}
