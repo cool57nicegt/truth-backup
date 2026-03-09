@@ -38,9 +38,14 @@ function ExplainabilityCollapsible({
   const [height, setHeight] = useState(0);
 
   useEffect(() => {
-    if (contentRef.current) {
-      setHeight(contentRef.current.scrollHeight);
-    }
+    if (!open || !contentRef.current) return;
+    const el = contentRef.current;
+    // Measure immediately
+    setHeight(el.scrollHeight);
+    // Also observe size changes (e.g. tab switches)
+    const ro = new ResizeObserver(() => setHeight(el.scrollHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
   }, [open]);
 
   return (
