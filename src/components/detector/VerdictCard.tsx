@@ -258,7 +258,7 @@ export function VerdictCard({ result }: VerdictCardProps) {
 
   return (
     <div
-      className={`rounded-xl bg-card border p-6 flex flex-col gap-5 transition-all ${
+      className={`rounded-xl bg-card border p-6 flex flex-col gap-5 transition-all duration-500 ${
         isFake
           ? "hover:bg-fake-muted hover:border-fake hover:glow-fake"
           : "hover:bg-real-muted hover:border-real hover:glow-real"

@@ -61,10 +61,10 @@ function ExplainabilityCollapsible({
               className="absolute inset-[-50%] animate-spin-slow transition-opacity duration-300"
               style={{
                 background:
-                  "conic-gradient(from 50deg, hsl(var(--primary)), hsl(var(--accent)), hsl(210 80% 60%), hsl(260 70% 60%), hsl(var(--primary)))",
-                animationDuration: "8s",
+                  "conic-gradient(from 10deg, hsl(var(--primary)), hsl(var(--accent)), hsl(210 80% 60%), hsl(260 70% 60%), hsl(var(--primary)))",
+                animationDuration: "13s",
                 animationDelay: "3.5s",
-                animationTimingFunction: "linear",
+                animationTimingFunction: "ease-in-out",
                 animationPlayState: open ? "paused" : "running",
                 opacity: open ? 0 : 1,
               }}

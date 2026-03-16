@@ -99,7 +99,7 @@ export const SAMPLE_ARTICLES: { name: string; data: FormData }[] = [
 
       As of press time, DFA has neither confirmed nor denied the existence of a second, third, or fourth Roque passport. However, an anonymous source hinted that the agency is now considering a new watermark for authentic documents: Senator Bato’s thumbs-up.`,
       url: "http://totally-real-news.blogspot.com/2026/02/secret-tunnel-manila-bay",
-      publication_date: "2026-05-27",
+      publication_date: "2026-03-27",
       author: "Pol Pinoy",
       brand: "Adobo Chronicles",
     },
