@@ -5,7 +5,7 @@ import { ShapView } from "./ShapView";
 import { WordChips } from "./WordChips";
 import { GradientSaliency } from "./GradientSaliency";
 import { TokenImportance } from "./TokenImportance";
-import { Heading, FileText } from "lucide-react";
+import { Heading, FileText, Highlighter, ScanEye, Trophy, FlaskConical, BarChart3 } from "lucide-react";
 
 interface ExplanationTabsProps {
   result: PredictionResult;
@@ -192,24 +192,26 @@ export function ExplanationTabs({ result }: ExplanationTabsProps) {
                   {hasGrad && (
                     <button
                       onClick={() => setTextSubView("gradient")}
-                      className={`rounded-full px-4 py-1.5 text-xs font-medium transition-all ${
+                      className={`rounded-full px-4 py-1.5 text-xs font-medium transition-all inline-flex items-center gap-1.5 ${
                         textSubView === "gradient"
                           ? "bg-card text-foreground shadow-sm"
                           : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
+                      <Highlighter className="w-3.5 h-3.5" />
                       Gradient Saliency
                     </button>
                   )}
                   {hasAttn && (
                     <button
                       onClick={() => setTextSubView("attention")}
-                      className={`rounded-full px-4 py-1.5 text-xs font-medium transition-all ${
+                      className={`rounded-full px-4 py-1.5 text-xs font-medium transition-all inline-flex items-center gap-1.5 ${
                         textSubView === "attention"
                           ? "bg-card text-foreground shadow-sm"
                           : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
+                      <ScanEye className="w-3.5 h-3.5" />
                       Token Importance
                     </button>
                   )}
@@ -230,7 +232,8 @@ export function ExplanationTabs({ result }: ExplanationTabsProps) {
               <>
                 <hr className="border-border" />
                 <div className="flex flex-col gap-4">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground inline-flex items-center gap-1.5">
+                    <Trophy className="w-3.5 h-3.5" />
                     Top Influential Words
                   </h3>
 
@@ -280,7 +283,8 @@ export function ExplanationTabs({ result }: ExplanationTabsProps) {
           <div className="flex flex-col gap-6">
             {hasLime && (
               <div className="flex flex-col gap-3">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground inline-flex items-center gap-1.5">
+                  <FlaskConical className="w-3.5 h-3.5" />
                   LIME — Text Model (XLM-R)
                 </h3>
                 <LimeView
@@ -295,7 +299,8 @@ export function ExplanationTabs({ result }: ExplanationTabsProps) {
 
             {hasShap && (
               <div className="flex flex-col gap-3">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground inline-flex items-center gap-1.5">
+                  <BarChart3 className="w-3.5 h-3.5" />
                   SHAP — Metadata Model (XGBoost)
                 </h3>
                 <ShapView items={result.meta_xai!} isFake={isFake} />
