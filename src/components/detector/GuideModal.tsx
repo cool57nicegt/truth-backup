@@ -1,5 +1,5 @@
 import { useState, useEffect, ReactNode } from "react";
-import { X, ChevronLeft, ChevronRight, ImageIcon } from "lucide-react";
+import { X, ChevronLeft, ChevronRight, ImageIcon, Highlighter, ScanEye, Trophy, FlaskConical, BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface GuideStep {
@@ -119,7 +119,10 @@ const GUIDE_STEPS: GuideStep[] = [
         </p>
         <ul>
           <li>
-            <strong>Word Highlighting (Gradient Saliency)</strong>
+            <strong className="inline-flex items-center gap-1.5">
+              <Highlighter className="w-3.5 h-3.5 text-primary" />
+              Word Highlighting (Gradient Saliency)
+            </strong>
             <br />
             <span className="text-muted-foreground">
               Important words are highlighted to show which parts of the article
@@ -127,7 +130,10 @@ const GUIDE_STEPS: GuideStep[] = [
             </span>
           </li>
           <li>
-            <strong>Attention View (Token Importance)</strong>
+            <strong className="inline-flex items-center gap-1.5">
+              <ScanEye className="w-3.5 h-3.5 text-primary" />
+              Attention View (Token Importance)
+            </strong>
             <br />
             <span className="text-muted-foreground">
               Displays which words the AI focused on more while reading the
@@ -135,7 +141,10 @@ const GUIDE_STEPS: GuideStep[] = [
             </span>
           </li>
           <li>
-            <strong>Top Influential Words</strong>
+            <strong className="inline-flex items-center gap-1.5">
+              <Trophy className="w-3.5 h-3.5 text-primary" />
+              Top Influential Words
+            </strong>
             <br />
             <span className="text-muted-foreground">
               A ranked list of words that had the strongest impact on the final
@@ -163,7 +172,10 @@ const GUIDE_STEPS: GuideStep[] = [
         </p>
         <ul>
           <li>
-            <strong>LIME Explanation (Text Contribution)</strong>
+            <strong className="inline-flex items-center gap-1.5">
+              <FlaskConical className="w-3.5 h-3.5 text-primary" />
+              LIME Explanation (Text Contribution)
+            </strong>
             <br />
             <span className="text-muted-foreground">
               The system slightly changes parts of the article and observes how
@@ -172,7 +184,10 @@ const GUIDE_STEPS: GuideStep[] = [
             </span>
           </li>
           <li>
-            <strong>SHAP Explanation (Metadata Contribution)</strong>
+            <strong className="inline-flex items-center gap-1.5">
+              <BarChart3 className="w-3.5 h-3.5 text-primary" />
+              SHAP Explanation (Metadata Contribution)
+            </strong>
             <br />
             <span className="text-muted-foreground">
               Shows how article details — such as source, author, or date —
