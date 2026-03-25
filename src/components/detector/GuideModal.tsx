@@ -1,42 +1,192 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, ReactNode } from "react";
 import { X, ChevronLeft, ChevronRight, ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface GuideStep {
   title: string;
-  description: string;
+  content: ReactNode;
 }
 
 const GUIDE_STEPS: GuideStep[] = [
   {
     title: "Welcome to the Fake News Detection Prototype",
-    description:
-      "This tool helps assess whether a Filipino news article appears credible or potentially misleading using Artificial Intelligence (AI). It analyzes both the written content of the article and supporting details such as the source, author, and publication information. \n\nThe system also shows AI explanations to help you understand why a particular result was produced — not just the final decision. This guide will walk you through how to use the system step by step.",
+    content: (
+      <>
+        <p>
+          This tool helps assess whether a Filipino news article appears{" "}
+          <strong>credible</strong> or <strong>potentially misleading</strong>{" "}
+          using <strong>Artificial Intelligence (AI)</strong>. It analyzes both
+          the written content of the article and supporting details such as the
+          source, author, and publication information.
+        </p>
+        <p>
+          The system also shows <strong>AI explanations</strong> to help you
+          understand <em>why</em> a particular result was produced — not just
+          the final decision. This guide will walk you through how to use the
+          system step by step.
+        </p>
+      </>
+    ),
   },
   {
     title: "Step 1: Providing Article Inputs",
-    description:
-      "Start by pasting the article’s headline and main content into the input fields on the left panel. You may also add optional details such as: Source URL, Publication date, Author, Publisher or news brand. These details help the system perform a more complete analysis. \n\nIf you want to try the system quickly, click the Sample button to load an example article automatically.",
+    content: (
+      <>
+        <p>
+          Start by pasting the article's <strong>headline</strong> and{" "}
+          <strong>main content</strong> into the input fields on the left panel.
+          You may also add optional details such as:
+        </p>
+        <ul>
+          <li>Source URL</li>
+          <li>Publication date</li>
+          <li>Author</li>
+          <li>Publisher or news brand</li>
+        </ul>
+        <p>
+          These details help the system perform a more complete analysis.
+        </p>
+        <p>
+          If you want to try the system quickly, click the{" "}
+          <strong>Sample</strong> button to load an example article
+          automatically.
+        </p>
+      </>
+    ),
   },
   {
     title: "Step 2: Waiting for Results",
-    description:
-      "After clicking Analyze, the system begins examining the article. It will first study the language used in the text, review available article details, and then prepare explanation visuals showing how the AI made its decision. This process may take a few moments. A loading screen will appear while the analysis is in progress.",
+    content: (
+      <>
+        <p>
+          After clicking <strong>Analyze</strong>, the system begins examining
+          the article. It will:
+        </p>
+        <ol>
+          <li>Study the <strong>language</strong> used in the text</li>
+          <li>Review available <strong>article details</strong></li>
+          <li>
+            Prepare <strong>explanation visuals</strong> showing how the AI made
+            its decision
+          </li>
+        </ol>
+        <p>
+          This process may take a few moments. A loading screen will appear
+          while the analysis is in progress.
+        </p>
+      </>
+    ),
   },
   {
     title: "Step 3: Viewing the Verdict & AI Insight",
-    description:
-      "Once the analysis is complete, a Verdict Card will appear showing whether the article is classified as either Credible (likely trustworthy) or Not Credible (may contain misleading or unreliable information). You will also see confidence scores, indicating how certain the AI is about its assessment. Below the verdict, an AI Insight provides a short, easy-to-read explanation summarizing the possible reasons behind the result.",
+    content: (
+      <>
+        <p>
+          Once the analysis is complete, a <strong>Verdict Card</strong> will
+          appear showing whether the article is classified as:
+        </p>
+        <ul>
+          <li>
+            <strong>Credible</strong> — likely trustworthy
+          </li>
+          <li>
+            <strong>Not Credible</strong> — may contain misleading or unreliable
+            information
+          </li>
+        </ul>
+        <p>
+          You will also see <strong>confidence scores</strong>, indicating how
+          certain the AI is about its assessment.
+        </p>
+        <p>
+          Below the verdict, an <strong>AI Insight</strong> provides a short,
+          easy-to-read explanation summarizing the possible reasons behind the
+          result.
+        </p>
+      </>
+    ),
   },
   {
     title: "Understanding Model-Specific XAI Methods",
-    description:
-      "Text Analysis (How the AI Read the Article)\n\nThis section shows which parts of the article influenced the AI’s decision.\n\nWord Highlighting (Gradient Saliency)\nImportant words are highlighted to show which parts of the article most affected the AI’s judgment.\n\nAttention View (Token Importance)\nDisplays which words the AI focused on more while reading the text.\n\nTop Influential Words\nA ranked list of words that had the strongest impact on the final classification.\n\nThese visualizations help you see what the AI paid attention to during analysis.",
+    content: (
+      <>
+        <p className="font-semibold text-foreground">
+          Text Analysis — How the AI Read the Article
+        </p>
+        <p>
+          This section shows which parts of the article influenced the AI's
+          decision.
+        </p>
+        <ul>
+          <li>
+            <strong>Word Highlighting (Gradient Saliency)</strong>
+            <br />
+            <span className="text-muted-foreground">
+              Important words are highlighted to show which parts of the article
+              most affected the AI's judgment.
+            </span>
+          </li>
+          <li>
+            <strong>Attention View (Token Importance)</strong>
+            <br />
+            <span className="text-muted-foreground">
+              Displays which words the AI focused on more while reading the
+              text.
+            </span>
+          </li>
+          <li>
+            <strong>Top Influential Words</strong>
+            <br />
+            <span className="text-muted-foreground">
+              A ranked list of words that had the strongest impact on the final
+              classification.
+            </span>
+          </li>
+        </ul>
+        <p>
+          These visualizations help you see what the AI{" "}
+          <strong>paid attention to</strong> during analysis.
+        </p>
+      </>
+    ),
   },
   {
     title: "Understanding Model-Agnostic XAI Methods",
-    description:
-      "Model Explanations (How the Decision Was Formed)\n\nThese explanations help clarify how different pieces of information contributed to the result.\n\nLIME Explanation (Text Contribution)\nThe system slightly changes parts of the article and observes how the prediction changes.\nThis helps identify which words push the result toward Credible or Not Credible.\n\nSHAP Explanation (Metadata Contribution)\nShows how article details — such as source, author, or date — influenced the final decision and how much each factor contributed.\nThese tools make the AI’s reasoning more transparent and easier to interpret.",
+    content: (
+      <>
+        <p className="font-semibold text-foreground">
+          Model Explanations — How the Decision Was Formed
+        </p>
+        <p>
+          These explanations help clarify how different pieces of information
+          contributed to the result.
+        </p>
+        <ul>
+          <li>
+            <strong>LIME Explanation (Text Contribution)</strong>
+            <br />
+            <span className="text-muted-foreground">
+              The system slightly changes parts of the article and observes how
+              the prediction changes. This helps identify which words push the
+              result toward <em>Credible</em> or <em>Not Credible</em>.
+            </span>
+          </li>
+          <li>
+            <strong>SHAP Explanation (Metadata Contribution)</strong>
+            <br />
+            <span className="text-muted-foreground">
+              Shows how article details — such as source, author, or date —
+              influenced the final decision and how much each factor
+              contributed.
+            </span>
+          </li>
+        </ul>
+        <p>
+          These tools make the AI's reasoning more{" "}
+          <strong>transparent</strong> and easier to interpret.
+        </p>
+      </>
+    ),
   },
 ];
 
@@ -53,7 +203,6 @@ export const GuideModal = ({
 }: GuideModalProps) => {
   const [step, setStep] = useState(initialStep);
 
-  // Sync when initialStep changes (e.g. clicking different info buttons)
   useEffect(() => {
     if (open) setStep(initialStep);
   }, [open, initialStep]);
@@ -71,15 +220,12 @@ export const GuideModal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
-      {/* Backdrop */}
       <div
         className="absolute inset-0 bg-black/60 backdrop-blur-sm"
         onClick={handleClose}
       />
 
-      {/* Card */}
-      <div className="relative z-10 w-full max-w-2xl max-h-2xl mx-4 rounded-2xl border border-border bg-card shadow-2xl overflow-hidden">
-        {/* Close button */}
+      <div className="relative z-10 w-full max-w-2xl mx-4 rounded-2xl border border-border bg-card shadow-2xl overflow-hidden">
         <button
           onClick={handleClose}
           className="absolute top-4 right-4 w-8 h-8 rounded-lg flex items-center justify-center hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
@@ -88,7 +234,6 @@ export const GuideModal = ({
           <X className="w-4 h-4" />
         </button>
 
-        {/* Image placeholder */}
         <div className="w-full h-48 bg-muted/50 border-b border-border flex items-center justify-center">
           <div className="flex flex-col items-center gap-2 text-muted-foreground/40">
             <ImageIcon className="w-10 h-10" />
@@ -98,9 +243,7 @@ export const GuideModal = ({
           </div>
         </div>
 
-        {/* Content */}
         <div className="p-6 pb-4">
-          {/* Step indicator */}
           <div className="flex items-center gap-1.5 mb-3">
             {GUIDE_STEPS.map((_, i) => (
               <div
@@ -120,12 +263,11 @@ export const GuideModal = ({
             {current.title}
           </h3>
 
-          <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line mb-6 overflow-auto max-h-[200px]">
-            {current.description}
-          </p>
+          <div className="text-sm text-muted-foreground leading-relaxed mb-6 overflow-auto max-h-[200px] guide-content">
+            {current.content}
+          </div>
         </div>
 
-        {/* Navigation */}
         <div className="px-6 pb-6 flex items-center justify-between">
           <Button
             variant="ghost"
