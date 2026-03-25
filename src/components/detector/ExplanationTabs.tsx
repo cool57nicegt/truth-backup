@@ -5,7 +5,7 @@ import { ShapView } from "./ShapView";
 import { WordChips } from "./WordChips";
 import { GradientSaliency } from "./GradientSaliency";
 import { TokenImportance } from "./TokenImportance";
-import { Heading, FileText } from "lucide-react";
+import { Heading, FileText, Highlighter, ScanEye, Trophy, FlaskConical, BarChart3 } from "lucide-react";
 
 interface ExplanationTabsProps {
   result: PredictionResult;
