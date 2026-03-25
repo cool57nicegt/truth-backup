@@ -278,8 +278,12 @@ export const GuideModal = ({
             {current.title}
           </h3>
 
-          <div className="text-sm text-muted-foreground leading-relaxed mb-6 overflow-auto max-h-[200px] guide-content">
-            {current.content}
+          <div className="relative mb-6">
+            <div className="absolute top-0 left-0 right-0 h-6 bg-gradient-to-b from-card to-transparent z-10 pointer-events-none rounded-t" />
+            <div className="text-sm text-muted-foreground leading-relaxed overflow-auto max-h-[200px] guide-content py-2">
+              {current.content}
+            </div>
+            <div className="absolute bottom-0 left-0 right-0 h-6 bg-gradient-to-t from-card to-transparent z-10 pointer-events-none rounded-b" />
           </div>
         </div>
 
