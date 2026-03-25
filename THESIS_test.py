@@ -110,7 +110,7 @@ class GeminiExplainer:
                 - Note conflicts when methods disagree.
                 - Keep it under 100 words.
                 - Make it sound calm and professional.
-                - When making the verdict, ensure the label is capitalized (first letter only) and confidence is included as a percentage.
+                - When making the verdict, ensure the label is capitalized and confidence is included as a percentage.
 
                 STRUCTURE:
                 1. Briefly explain how the wording (combining text analysis methods) influenced the result. (Note: If no text was provided, skip this part and go straight to metadata or verdict.)

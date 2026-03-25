@@ -53,7 +53,7 @@ function ExplainabilityCollapsible({
       <div className="flex items-center gap-2">
         <button
           onClick={() => setOpen((v) => !v)}
-          className="flex-1 justify-center group relative flex items-center gap-3 px-5 py-2.5 rounded-full cursor-pointer transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+          className="flex-1 justify-center group relative flex items-center gap-3 px-5 py-2.5 rounded-full cursor-pointer transition-all duration-300 fhover:scale-[1.02] factive:scale-[0.98]"
         >
           {/* Animated gradient border */}
           <span className="absolute inset-0 rounded-full p-[2px] overflow-hidden">
@@ -74,13 +74,13 @@ function ExplainabilityCollapsible({
           <span className="absolute inset-[2px] rounded-full bg-background" />
 
           <span className="relative text-sm font-semibold tracking-wide text-foreground">
-            {open ? "Viewing model reasoning" : "See why it was flagged"}
+            {open ? "Hide model reasoning" : "See why it was flagged"}
           </span>
-          {/* <ChevronDown
+          <ChevronDown
             className={`relative w-4 h-4 text-muted-foreground transition-transform duration-300 ${
               open ? "rotate-180" : ""
             }`}
-          /> */}
+          />
         </button>
         <button
           onClick={onInfoClick}

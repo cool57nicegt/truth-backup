@@ -11,32 +11,32 @@ const GUIDE_STEPS: GuideStep[] = [
   {
     title: "Welcome to the Fake News Detection Prototype",
     description:
-      "This tool uses a hybrid machine learning model (XLM-R for text + XGBoost for metadata) to assess the credibility of Filipino news articles. It also provides Explainable AI (XAI) visualizations so you can understand how and why the model reached its conclusion. This guide will walk you through the process step by step.",
+      "This tool helps assess whether a Filipino news article appears credible or potentially misleading using Artificial Intelligence (AI). It analyzes both the written content of the article and supporting details such as the source, author, and publication information. \n\nThe system also shows AI explanations to help you understand why a particular result was produced — not just the final decision. This guide will walk you through how to use the system step by step.",
   },
   {
     title: "Step 1: Providing Article Inputs",
     description:
-      "Start by pasting the article's headline and content into the input fields on the left panel. You can also provide optional metadata such as the source URL, publication date, author, and brand/publisher. Alternatively, click the Sample button to load a pre-filled example article for quick testing.",
+      "Start by pasting the article’s headline and main content into the input fields on the left panel. You may also add optional details such as: Source URL, Publication date, Author, Publisher or news brand. These details help the system perform a more complete analysis. \n\nIf you want to try the system quickly, click the Sample button to load an example article automatically.",
   },
   {
     title: "Step 2: Waiting for Results",
     description:
-      "After clicking the Analyze button, the system sends the article to the backend for processing. The model performs text classification, metadata analysis, and generates multiple XAI explanations. This may take a moment — a loading skeleton will appear while the system processes your request.",
+      "After clicking Analyze, the system begins examining the article. It will first study the language used in the text, review available article details, and then prepare explanation visuals showing how the AI made its decision. This process may take a few moments. A loading screen will appear while the analysis is in progress.",
   },
   {
     title: "Step 3: Viewing the Verdict & AI Insight",
     description:
-      'Once complete, a Verdict card shows whether the article is classified as "Credible" (green) or "Not Credible" (red), along with confidence scores from both the text and metadata models. Below the verdict, an AI Insight powered by Gemini provides a brief, plain-language summary explaining how the model likely reached its conclusion.',
+      "Once the analysis is complete, a Verdict Card will appear showing whether the article is classified as either Credible (likely trustworthy) or Not Credible (may contain misleading or unreliable information). You will also see confidence scores, indicating how certain the AI is about its assessment. Below the verdict, an AI Insight provides a short, easy-to-read explanation summarizing the possible reasons behind the result.",
   },
   {
     title: "Understanding Model-Specific XAI Methods",
     description:
-      "The Text Analysis tab (Model-Specific) contains methods derived from the model's internals:\n\n• Gradient Saliency — Uses backpropagation to compute how much each token influenced the prediction. Highlighted words show which parts of the text the neural network focused on most.\n\n• Token Importance — Based on attention weights from the XLM-R transformer. Shows which tokens received the most attention during classification.\n\n• Top Influential Words — A ranked list of the most impactful words across both headline and content, combining gradient and attention signals.",
+      "Text Analysis (How the AI Read the Article)\n\nThis section shows which parts of the article influenced the AI’s decision.\n\nWord Highlighting (Gradient Saliency)\nImportant words are highlighted to show which parts of the article most affected the AI’s judgment.\n\nAttention View (Token Importance)\nDisplays which words the AI focused on more while reading the text.\n\nTop Influential Words\nA ranked list of words that had the strongest impact on the final classification.\n\nThese visualizations help you see what the AI paid attention to during analysis.",
   },
   {
     title: "Understanding Model-Agnostic XAI Methods",
     description:
-      "The Model Explanations tab (Model-Agnostic) contains methods that work independently of the model's architecture:\n\n• LIME (Local Interpretable Model-Agnostic Explanations) — For the text model. It perturbs the input text and observes how predictions change to identify which words push the result toward Credible or Not Credible.\n\n• SHAP (SHapley Additive Explanations) — For the metadata model. It uses game-theoretic Shapley values to quantify each metadata feature's contribution to the final prediction.",
+      "Model Explanations (How the Decision Was Formed)\n\nThese explanations help clarify how different pieces of information contributed to the result.\n\nLIME Explanation (Text Contribution)\nThe system slightly changes parts of the article and observes how the prediction changes.\nThis helps identify which words push the result toward Credible or Not Credible.\n\nSHAP Explanation (Metadata Contribution)\nShows how article details — such as source, author, or date — influenced the final decision and how much each factor contributed.\nThese tools make the AI’s reasoning more transparent and easier to interpret.",
   },
 ];
 
@@ -46,7 +46,11 @@ interface GuideModalProps {
   initialStep?: number;
 }
 
-export const GuideModal = ({ open, onClose, initialStep = 0 }: GuideModalProps) => {
+export const GuideModal = ({
+  open,
+  onClose,
+  initialStep = 0,
+}: GuideModalProps) => {
   const [step, setStep] = useState(initialStep);
 
   // Sync when initialStep changes (e.g. clicking different info buttons)
