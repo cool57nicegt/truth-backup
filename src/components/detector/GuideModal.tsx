@@ -1,5 +1,15 @@
 import { useState, useEffect, ReactNode } from "react";
-import { X, ChevronLeft, ChevronRight, ImageIcon, Highlighter, ScanEye, Trophy, FlaskConical, BarChart3 } from "lucide-react";
+import {
+  X,
+  ChevronLeft,
+  ChevronRight,
+  ImageIcon,
+  Highlighter,
+  ScanEye,
+  Trophy,
+  FlaskConical,
+  BarChart3,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface GuideStep {
@@ -43,9 +53,7 @@ const GUIDE_STEPS: GuideStep[] = [
           <li>Author</li>
           <li>Publisher or news brand</li>
         </ul>
-        <p>
-          These details help the system perform a more complete analysis.
-        </p>
+        <p>These details help the system perform a more complete analysis.</p>
         <p>
           If you want to try the system quickly, click the{" "}
           <strong>Sample</strong> button to load an example article
@@ -63,8 +71,12 @@ const GUIDE_STEPS: GuideStep[] = [
           the article. It will:
         </p>
         <ol>
-          <li>Study the <strong>language</strong> used in the text</li>
-          <li>Review available <strong>article details</strong></li>
+          <li>
+            Study the <strong>language</strong> used in the text
+          </li>
+          <li>
+            Review available <strong>article details</strong>
+          </li>
           <li>
             Prepare <strong>explanation visuals</strong> showing how the AI made
             its decision
@@ -197,8 +209,8 @@ const GUIDE_STEPS: GuideStep[] = [
           </li>
         </ul>
         <p>
-          These tools make the AI's reasoning more{" "}
-          <strong>transparent</strong> and easier to interpret.
+          These tools make the AI's reasoning more <strong>transparent</strong>{" "}
+          and easier to interpret.
         </p>
       </>
     ),
@@ -279,11 +291,11 @@ export const GuideModal = ({
           </h3>
 
           <div className="relative mb-6">
-            <div className="absolute top-0 left-0 right-0 h-6 bg-gradient-to-b from-card to-transparent z-10 pointer-events-none rounded-t" />
+            <div className="absolute top-0 left-0 right-0 h-6 1bg-gradient-to-b from-card to-transparent z-10 pointer-events-none rounded-t" />
             <div className="text-sm text-muted-foreground leading-relaxed overflow-auto max-h-[200px] guide-content py-2">
               {current.content}
             </div>
-            <div className="absolute bottom-0 left-0 right-0 h-6 bg-gradient-to-t from-card to-transparent z-10 pointer-events-none rounded-b" />
+            <div className="absolute bottom-0 left-0 right-0 h-6 1bg-gradient-to-t from-card to-transparent z-10 pointer-events-none rounded-b" />
           </div>
         </div>
 

@@ -83,6 +83,10 @@ class GeminiExplainer:
                 Verdict: {verdict}
                 Confidence: {confidence}
                 
+                Text Input (for cross-checking XAI signals only):
+                Headline: {data.get('headline', 'None')}
+                Content: {data.get('content', 'None')}
+                
                 Text Analysis (Multiple XAI Methods):
                 - Key Words: {', '.join(top_words) if top_words else 'None'}
                 - Token Importance (Attention): {', '.join(token_importance_summary) if token_importance_summary else 'None'}
@@ -111,6 +115,7 @@ class GeminiExplainer:
                 - Keep it under 100 words.
                 - Make it sound calm and professional.
                 - When making the verdict, ensure the label is capitalized and confidence is included as a percentage.
+                - IMPORTANT: When explaining text analysis, reference the provided Text Input only to interpret and validate the XAI signals (e.g., to understand what subtokens or words the methods are highlighting). Do not base explanations on the text input directly; rely on the XAI signals as the primary evidence.
 
                 STRUCTURE:
                 1. Briefly explain how the wording (combining text analysis methods) influenced the result. (Note: If no text was provided, skip this part and go straight to metadata or verdict.)
