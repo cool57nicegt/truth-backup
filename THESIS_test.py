@@ -445,9 +445,9 @@ def predict():
     #    Only meaningful when the current prediction is "Fake".
     fake_prob = float(confidence) if is_fake_label else None
 
-    FAKE_THRESHOLD_EN = 0.50
-    FAKE_THRESHOLD_TL = 0.95
-    FAKE_THRESHOLD_OTHER = 0.60
+    FAKE_THRESHOLD_EN = 0.60
+    FAKE_THRESHOLD_TL = 0.80
+    FAKE_THRESHOLD_OTHER = 0.65
 
     prediction_state = "normal"
     language_caution = False
