@@ -326,6 +326,7 @@ const Index = () => {
                   result={result}
                   onInfoClick={() => openGuideAt(4)}
                 />
+                </div>
               )}
             </>
           )}
