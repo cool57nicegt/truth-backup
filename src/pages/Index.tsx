@@ -276,7 +276,7 @@ const Index = () => {
           {/* Verdict */}
           {result && !loading && (
             <>
-              <div>
+              <div className="animate-fade-in" style={{ animationDelay: '0ms', animationFillMode: 'both' }}>
                 <div className="flex items-center gap-2 mb-4">
                   <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground font-display">
                     Verdict
@@ -294,7 +294,7 @@ const Index = () => {
 
               {/* AI Explanation */}
               {result.ai_explanation && (
-                <div>
+                <div className="animate-fade-in" style={{ animationDelay: '150ms', animationFillMode: 'both' }}>
                   <div className="flex items-center gap-2 mb-4">
                     <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground font-display">
                       AI Insight
@@ -321,10 +321,12 @@ const Index = () => {
                 result.lime_text_explanation?.length ||
                 result.meta_xai?.length ||
                 result.grad_token_importances?.length) && (
+                <div className="animate-fade-in" style={{ animationDelay: '300ms', animationFillMode: 'both' }}>
                 <ExplainabilityCollapsible
                   result={result}
                   onInfoClick={() => openGuideAt(4)}
                 />
+                </div>
               )}
             </>
           )}
