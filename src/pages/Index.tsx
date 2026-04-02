@@ -276,7 +276,7 @@ const Index = () => {
           {/* Verdict */}
           {result && !loading && (
             <>
-              <div>
+              <div className="animate-fade-in" style={{ animationDelay: '0ms', animationFillMode: 'both' }}>
                 <div className="flex items-center gap-2 mb-4">
                   <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground font-display">
                     Verdict
